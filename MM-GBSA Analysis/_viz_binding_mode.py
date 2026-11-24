@@ -5,7 +5,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, FancyBboxPatch
-plt.rcParams.update({'font.size': 9, 'figure.dpi': 150})
+plt.rcParams.update({'font.size': 9, 'figure.dpi': 150, 'pdf.fonttype': 42})
 
 ANALYSIS = os.path.join(os.path.dirname(os.path.abspath(__file__)))
 
@@ -13,7 +13,7 @@ ANALYSIS = os.path.join(os.path.dirname(os.path.abspath(__file__)))
 compounds = ['HYDROMORPHONE', 'BIOTIN']
 palette = {'HYDROMORPHONE': '#9b59b6', 'BIOTIN': '#3498db'}
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 5.5))
+fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.22))
 fig.suptitle('Vina Docked Binding Modes (Top 2 Cross-Validated Candidates)',
              fontsize=13, fontweight='bold')
 

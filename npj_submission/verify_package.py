@@ -12,6 +12,7 @@ import re
 import sys
 
 import pandas as pd
+from scipy.stats import fisher_exact, mannwhitneyu
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(HERE, "npj_manuscript.tex")
@@ -32,6 +33,13 @@ def check(label, ok, detail=""):
 inc = re.findall(r"\\includegraphics\[[^\]]*\]\{([^}]+)\}", tex)
 missing = [p for p in inc if not os.path.exists(os.path.join(HERE, p))]
 check(f"includegraphics resolve ({len(inc)} refs)", not missing, "; ".join(missing))
+
+# The reverse direction matters just as much: stage_snapp.py zips figures/*.pdf, so a
+# superseded master left in the folder ships to the editor next to the live one.
+on_disk = {f"figures/{f}" for f in os.listdir(FIGDIR) if f.endswith(".pdf")}
+orphans = sorted(on_disk - set(inc))
+check(f"no unreferenced PDFs in figures/ ({len(on_disk)} on disk, {len(inc)} cited)",
+      not orphans, "; ".join(os.path.basename(o) for o in orphans))
 
 env_captions = re.findall(r"\\caption\{", tex)
 legend_main = sorted({int(m) for m in re.findall(r"\\textbf\{Fig\.~(\d+)\}", tex)})
@@ -118,6 +126,30 @@ check("UMAP 370,115 cells", len(um) == 370115, f"{len(um)}")
 check("UMAP 28.2 / 6.9 / 21.3 percent",
       round(te, 1) == 28.2 and round(ne, 1) == 6.9 and round(epi, 1) == 21.3,
       f"{te:.2f} / {ne:.2f} / {epi:.2f}")
+
+sp = pd.read_csv(os.path.join(ANALYSIS, "spatial_slc5a6", "outputs",
+                              "spatial_slc5a6_summary.csv"))
+sp_li = sp[(sp.project == "LIHC") & (sp.compartment == "epithelial")]
+def _sk(sample):
+    r = sp_li[sp_li["sample"] == sample].iloc[0]
+    n = int(r["n_spots"])
+    return int(round(r["pct_spots_SLC5A6_pos"] / 100 * n)), n
+k1, n1 = _sk("Tumor1"); k2, n2 = _sk("Control1")
+k3, n3 = _sk("Tumor2"); k4, n4 = _sk("Control2")
+kt, nt = k1 + k3, n1 + n3
+kc, nc = k2 + k4, n2 + n4
+or_p, p_p = fisher_exact([[kt, nt - kt], [kc, nc - kc]])
+check("LIHC spatial tumour vs control epithelial 35.9% vs 1.5%",
+      round(100 * kt / nt, 1) == 35.9 and round(100 * kc / nc, 1) == 1.5,
+      f"{100*kt/nt:.2f}% vs {100*kc/nc:.2f}%")
+check("LIHC spatial pooled OR 36.8 p 1.75e-67",
+      round(or_p, 1) == 36.8 and abs(p_p - 1.7496e-67) < 1e-69,
+      f"OR {or_p:.2f}, p {p_p:.2e}")
+sp_pd = sp[(sp.project == "PDAC") & (sp.compartment.isin(["epithelial", "stromal"]))]
+sp_w = sp_pd.pivot(index="sample", columns="compartment", values="pct_spots_SLC5A6_pos")
+_, p_mw = mannwhitneyu(sp_w["epithelial"], sp_w["stromal"], alternative="greater")
+check("PDAC spatial epithelial-stromal MW p 0.028",
+      abs(p_mw - 0.0277778) < 1e-6, f"{p_mw:.4f}")
 
 # ---------- 3. packaging hygiene ----------
 # Only live lines count: the tex carries an explanatory comment that names

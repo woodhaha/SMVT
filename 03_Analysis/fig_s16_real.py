@@ -38,7 +38,7 @@ nsig = [x for x in rows if x['q'] >= 0.05]
 print(f'{len(sig)} significant, {len(nsig)} not (n={len(rows)})')
 
 # panel a carries 30 text-labelled points, so it gets the wider share (was equal)
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(DOUBLE, 90 * MM),
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(180 * MM, 90 * MM),
                                gridspec_kw={'width_ratios': [1.3, 1.0]})
 
 # (a) Scatter: HR (log) vs median expression

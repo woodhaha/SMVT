@@ -19,7 +19,7 @@ plt.rcParams.update({
     'font.sans-serif': ['DejaVu Sans', 'Arial'],
     'font.size': 7, 'axes.titlesize': 8, 'axes.labelsize': 7,
     'xtick.labelsize': 6, 'ytick.labelsize': 6, 'legend.fontsize': 5.5,
-    'figure.dpi': 300, 'savefig.dpi': 600, 'savefig.bbox': 'tight',
+    'figure.dpi': 300, 'savefig.dpi': 600,
     'savefig.pad_inches': 0.08,
     'axes.linewidth': 0.5, 'xtick.major.width': 0.5, 'ytick.major.width': 0.5,
     'axes.spines.top': False, 'axes.spines.right': False,
@@ -27,11 +27,12 @@ plt.rcParams.update({
 
 OUTDIR = Path(__file__).parent
 
-C_MUT   = '#D62728'
-C_EXP   = '#1F77B4'
-C_GERM  = '#FF7F0E'
-C_DRIVER = '#9467BD'
-C_GREY  = '#7F7F7F'
+from fig_style import PALETTE
+C_MUT   = PALETTE['red']
+C_EXP   = PALETTE['blue']
+C_GERM  = PALETTE['orange']
+C_DRIVER = PALETTE['purple']
+C_GREY  = PALETTE['gray']
 C_LIGHT = '#ECECEC'
 
 # ═══════════════════════════════════════════
@@ -53,7 +54,7 @@ ax_a.text(7.2, 0.91, 'LoF intolerant\n(pLI>=0.9)', fontsize=5, color=C_DRIVER, h
 ax_a.set_xticks(x); ax_a.set_xticklabels(genes, fontsize=6)
 ax_a.set_ylabel('pLI score', fontsize=7); ax_a.set_ylim(0, 1.1)
 ax_a.set_title('Constraint: SLC5A6 tolerates loss-of-function', fontsize=8, fontweight='bold', loc='left')
-ax_a.text(-0.08, 1.02, 'a', transform=ax_a.transAxes, fontsize=11, fontweight='bold')
+ax_a.text(-0.08, 1.02, 'a', transform=ax_a.transAxes, fontsize=8, fontweight='bold')
 
 # ── b: Lollipop plot ──
 ax_b = fig.add_axes([0.57, 0.55, 0.40, 0.35])
@@ -86,7 +87,7 @@ lgd = [Line2D([0],[0], marker='v', c='w', mfc=C_GERM, markersize=6, label='Germl
        Line2D([0],[0], marker='o', c='w', mfc=C_MUT, markersize=4, label='Somatic (sparse)')]
 ax_b.legend(handles=lgd, frameon=False, fontsize=5.5, loc='lower left')
 ax_b.set_title('Protein landscape (635 aa)', fontsize=8, fontweight='bold', loc='left')
-ax_b.text(-0.08, 1.02, 'b', transform=ax_b.transAxes, fontsize=11, fontweight='bold')
+ax_b.text(-0.08, 1.02, 'b', transform=ax_b.transAxes, fontsize=8, fontweight='bold')
 
 # ── c: Mutation freq vs Expression quadrant ──
 ax_c = fig.add_axes([0.07, 0.08, 0.90, 0.40])
@@ -120,7 +121,7 @@ ax_c.text(3.75, -0.55, 'MUTATION-DRIVEN\n(classic oncogenes)', fontsize=5.5, ha=
 ax_c.text(1.25, -0.55, 'PASSENGER', fontsize=5.5, ha='center', color='grey')
 
 ax_c.set_title('Pan-cancer: SLC5A6 is in the expression-driven quadrant', fontsize=8, fontweight='bold', loc='left')
-ax_c.text(-0.04, 1.02, 'c', transform=ax_c.transAxes, fontsize=11, fontweight='bold')
+ax_c.text(-0.04, 1.02, 'c', transform=ax_c.transAxes, fontsize=8, fontweight='bold')
 
 out = OUTDIR / 'Fig3_SMVT_mutation_landscape.png'
 fig.savefig(out, dpi=600, facecolor='white')
@@ -133,7 +134,6 @@ plt.close()
 # ═══════════════════════════════════════════
 
 fig2, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.2), gridspec_kw={'wspace': 0.35})
-plt.subplots_adjust(left=0.1, right=0.95, top=0.85, bottom=0.12)
 
 cancers  = ['LUAD','LUSC','COAD','BLCA','STAD','ESCA','BRCA','HNSC','KIRC','PRAD']
 mut_pct  = [1.8, 1.5, 2.0, 1.3, 1.6, 0.8, 1.1, 1.4, 0.9, 0.7]
@@ -163,7 +163,6 @@ ax2.axvline(x=1, color='grey', lw=0.3, ls='--', alpha=0.4)
 ax2.set_xlabel('log2(Fold Change) Tumor vs Normal', fontsize=7)
 ax2.set_title('mRNA Expression\n(6/10 significantly up)', fontsize=8, fontweight='bold', loc='center')
 
-fig2.suptitle('SLC5A6: Low Mutation, High Expression', fontsize=10, fontweight='bold', x=0.12, ha='left')
 fig2.text(0.1, 0.02, '* FDR<1e-10 (TissGDB, paired t-test)', fontsize=5, color='grey')
 
 out2 = OUTDIR / 'Fig4_SMVT_mutation_vs_expression.png'

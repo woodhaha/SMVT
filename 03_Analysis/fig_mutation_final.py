@@ -5,7 +5,7 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from matplotlib.patches import Patch
-from fig_style import apply_style, PALETTE, MM, DOUBLE, save_pub
+from fig_style import apply_style, PALETTE, MM, DOUBLE, save_pub, add_panel_label
 apply_style()
 
 OUT = r'D:\Researching\SMVT\03_Analysis\figures'
@@ -91,11 +91,12 @@ gs = gridspec.GridSpec(2, 2, width_ratios=[1, 0.6], height_ratios=[0.4, 0.6], hs
 ax1 = fig.add_subplot(gs[0, :])
 c = [c for c in cancer_order if c in mut_rates]
 v = [mut_rates[cc] for cc in c]
-bars = ax1.bar(range(len(c)), v, color='#e74c3c', edgecolor='white', linewidth=0.4, width=0.6)
+bars = ax1.bar(range(len(c)), v, color=PALETTE['red'], edgecolor='white', linewidth=0.4, width=0.6)
 ax1.set_xticks(range(len(c)))
 ax1.set_xticklabels(c, fontsize=8, rotation=90)
 ax1.set_ylabel('SLC5A6 Mutation Frequency (%)')
-ax1.set_title('a  SLC5A6 Somatic Mutation Rate (TCGA MC3, n=193)', loc='left')
+add_panel_label(ax1, 'a')
+ax1.set_title('Somatic mutation rate (TCGA MC3, n=193)', loc='left')
 ax1.axhline(2, color='#888', ls='--', lw=0.6, alpha=0.5, label='2% (passenger threshold)')
 ax1.legend(fontsize=7)
 ax1.grid(axis='y', alpha=0.15)
@@ -103,7 +104,7 @@ ax1.grid(axis='y', alpha=0.15)
 # (b) Mutation type pie
 ax2 = fig.add_subplot(gs[1, 0])
 class_counts = df['Class'].value_counts()
-colors_pie = ['#e74c3c', '#f39c12', '#3498db', '#95a5a6']
+colors_pie = [PALETTE['red'], PALETTE['orange'], PALETTE['blue'], PALETTE['gray']]
 total = int(class_counts.sum())
 # labels/counts/percents live in a legend: the two thin wedges (In-frame 1,
 # Splice 5) cannot carry adjacent outside labels at 183 mm width
@@ -111,7 +112,8 @@ wedges = ax2.pie(class_counts.values, colors=colors_pie[:len(class_counts)],
         startangle=90, radius=0.85)[0]
 ax2.legend(wedges, [f'{k} ({v} = {v/total*100:.1f}%)' for k, v in class_counts.items()],
            loc='lower center', bbox_to_anchor=(0.5, -0.06), fontsize=6.5, ncol=2)
-ax2.set_title('b  Mutation Type Distribution', loc='left')
+add_panel_label(ax2, 'b')
+ax2.set_title('Mutation type distribution', loc='left')
 
 # (c) Lollipop-like plot
 ax3 = fig.add_subplot(gs[1, 1])
@@ -142,9 +144,9 @@ ms_pos = [(p, c) for (p, t), c in pos_counts.items() if t == 'Missense']
 tr_pos = [(p, c) for (p, t), c in pos_counts.items() if t == 'Truncating']
 
 ax3.scatter([p for p,_ in ms_pos], [c for _,c in ms_pos],
-           color='#f39c12', s=30, alpha=0.6, label='Missense')
+           color=PALETTE['orange'], s=30, alpha=0.6, label='Missense')
 ax3.scatter([p for p,_ in tr_pos], [c for _,c in tr_pos],
-           color='#e74c3c', s=50, marker='v', alpha=0.8, label='Truncating')
+           color=PALETTE['red'], s=50, marker='v', alpha=0.8, label='Truncating')
 
 # Add labels — cascade down per cluster with generous headroom
 labels_list = []
@@ -170,18 +172,18 @@ for i, (p, c, label) in enumerate(labels_list):
         cluster = []
 
 for start, end, name in [(1,40,'N-term'), (470,635,'C-term')]:
-    ax3.axvspan(start, end, alpha=0.06, color='#2ecc71')
-ax3.text(20, 0.02, 'N', fontsize=8, color='#2ecc71')
-ax3.text(610, 0.02, 'C', fontsize=8, color='#2ecc71')
+    ax3.axvspan(start, end, alpha=0.06, color=PALETTE['green'])
+ax3.text(20, 0.02, 'N', fontsize=8, color=PALETTE['green'])
+ax3.text(610, 0.02, 'C', fontsize=8, color=PALETTE['green'])
 
 ax3.set_xlabel('SLC5A6 Protein Position')
 ax3.set_ylabel('Mutation Count')
-ax3.set_title('c  Mutation Distribution', loc='left')
+add_panel_label(ax3, 'c')
+ax3.set_title('Mutation distribution', loc='left')
 ax3.set_xlim(0, protein_len+5)
 ax3.legend(fontsize=7)
 ax3.grid(alpha=0.15)
 
-fig.subplots_adjust(left=0.06, right=0.98, bottom=0.06, top=0.95)
 STEM = 'Fig3_SMVT_mutation_landscape'
 import shutil
 for path in save_pub(fig, STEM, outdir=OUT):

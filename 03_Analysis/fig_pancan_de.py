@@ -1,4 +1,13 @@
-"""Fig1: bar + volcano(swapped) + heatmap — FIXED mapping."""
+"""Fig1: bar + volcano(swapped) + heatmap — FIXED mapping.
+
+RETIRED 2026-11-24 (FIGURE_PLAN.md): Fig1 is now produced solely by
+visualize_tcga_nature.py (box plots + 95% CI forest + CPTAC + heatmap at the
+147.1 mm column). This script wrote a competing 183 mm volcano-layout Fig1;
+kept for reference only, it must not write figures.
+"""
+import sys
+sys.exit("fig_pancan_de.py is retired: run visualize_tcga_nature.py for Fig1 "
+         "(see npj_submission/FIGURE_PLAN.md).")
 import pandas as pd, numpy as np, json, csv, os, shutil
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt

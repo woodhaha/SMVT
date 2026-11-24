@@ -26,6 +26,6 @@ Input datasets and access URLs are listed in [`data_sources.md`](data_sources.md
 ## Key results
 
 - Virtual screening: 11,823 compounds → 20 hits with ΔG < −8.0 kcal/mol (three chemotypes: adamantane-carboxylic acids, barbiturates/glutarimides, NMDA-axis ligands).
-- Single-cell (GSE178341, 370,115 CRC cells): SLC5A6 is epithelial-enriched and higher in tumor than normal epithelium (28.3% vs 6.95% positive) — the bulk overexpression is tumor-cell-intrinsic.
+- Single-cell (GSE178341, 370,115 CRC cells): SLC5A6 is epithelial-enriched and higher in tumor than normal epithelium (28.2% vs 6.9% positive; the raw values are 28.2495% and 6.9482%, so one decimal place is 28.2/6.9) — the bulk overexpression is tumor-cell-intrinsic.
 - MD: 8 compounds × 100 ns, all stable (RMSD < 3 Å).
 - Best head group: adamantane-carboxylic acid (ΔG −7.73, cryo-EM validated).

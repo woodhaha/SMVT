@@ -6,7 +6,66 @@ status: active
 # SMVT: Na+-dependent multivitamin transporter (SLC5A6). 泛癌表达/突变景观 + 结构药理学 + MD。
 # 8 compounds 100ns MD 全部完成 (2026-07-04)。现处 npj 投稿包定稿阶段（sn-jnl 模板，编译干净）。
 
-current_focus: 目标刊 npj Systems Biology and Applications（Nature Portfolio；IF 4.4、生物学2区非Top、非 On Hold、APC $3,490 纯OA、MEDLINE 收录、2015 创刊；温医三不预警/不奖励均无本刊，2022/23 高质量目录 OCR 全文覆盖后无本刊⇒无目录奖励，2026 版 T/Q 在校内 VPN 后未核）。投稿包 `npj_submission/` 已 ready：sn-jnl 官方模板、52 页 0 error、摘要 137 词、37 引用 Crossref 字段级 0 不匹配、`verify_package.py` 33/33、tripwires 全过、主图 1–9 全部有 600dpi LZW TIFF（SNAPP 只收 tiff/jpeg/eps）。本轮新增两层证据并已写进正文：CPTAC 质谱独立复现（结肠 logFC +1.05, p_adj 5.6e-17；肺鳞 +0.50, p 8.4e-7）+ 全量 370,115 细胞 UMAP（FigS24/S25）；同时 DepMap 证明 SLC5A6 **非细胞自主必需**（均值 +0.015，1150 株仅 1 株 ≤−0.5），GDSC2 **未筛任何预测配体** ⇒ 措辞已按"营养条件性依赖"重写，标题保留 Vulnerability 但正文加限定。**唯一卡投稿动作的是 Jiancheng Sun 的邮箱+ORCID（无记录，不可编造）。**【2026-11-24 会话保存】
+current_focus: |
+  图形重选与风格重建（2026-11-24/25 会话，未完）。恢复入口按序读：
+  (1) `npj_submission/FIGURE_PLAN.md`＝契约（新图集合、旧→新编号、导出规格、下游耦合清单）；
+  (2) `06_Logs/figure_rebuild_discrepancies.md`＝未结的正文数字账本；
+  (3) `.omc/handoffs/2026-11-25-figure-rebuild.md`＝状态与下一步。
+  已完成并验证：实测 sn-jnl 编译稿 `\textwidth`=147.1 mm（非 183 mm），`fig_style.py` 改为定宽
+  作图＋`save_pub()` 写回 PDF 自审（印刷<5pt、画布偏栏、面板字母缺失、PDF 文本项<SVG 80% 一律
+  raise；`panels=1` 禁止带字母），闸门 10 项全过；主图 8/8 重制完成并验收（Fig1 表达全景＋CPTAC、
+  **Fig2 肿瘤内在性＝由 S23/S25/S26 提升、补上标题那个无图的证据**、Fig3 突变约束＝Fig3+4 合并并新增
+  ESM-2 与 DepMap 面板、Fig4 互作网络＝Fig5+6 合并、Fig5 筛选、**Fig6 羧基识别＝扛标题**、Fig7 化学型、
+  Fig8 模型置末）；正文主图侧重编号＋8 条图注按实际画面重写＋11 处数字改正（V120I 4 人、LUSC 3.77/
+  STAD 3.61/SKCM 3.40、11 of 19、71 variants at 66 residues、7 条证据通道、28.3%→28.2%、巴比妥
+  12 docked/11 hit 并披露 heptabarbital 非命中、DepMap 补引 Fig.3d），编译 57 页 0 error 无悬空 ref。
+  **未结的硬问题：Fig.6c 膜 MM-GBSA 四个数（−56.7/−54.6/−36.8/−22.8）＋SD＋S16 分解项在整机无任何源数据**，
+  只以字面量活在绘图脚本和正文里；本地 na_rebuild 是「水盒＋2Na⁺ 30ns、无 POPC」的第三种协议不能替代，
+  逐帧 CSV 无能量分项，本机无 AmberTools 也无 prmtop。用户倾向删该面板改用有源证据，但先要确认 AutoDL
+  pod 上是否还留着 FINAL_RESULTS_MMPBSA.dat（只有 BISCF3 写过驱动脚本，另三个大概没有，`ls` 免费）。
+  同批膜数据其余部分已逐条核实为真（RMSD/drift/Cα/厚度/BISCF3 全部精确对上），但另有两处正文必改：
+  Na⁺–底物最小距离 6.4 Å 应为 7.93/7.26/**5.90**（6.4 出自另一套 manual_analysis 拟合），
+  「~6 配位于 2.3 Å」应为 3.2 Å 内 5.44–5.64（把峰位当壳层完成度）。
+  SI 侧：16 张母图**已落盘并 MD5 同步到 npj_submission/figures**（01:41–01:42），但命名是
+  `S<n>_*` 而非全包其余图的 `FigS<n>_*`——先定一次命名再改 tex；面板字母/印刷字号/两张原本无脚本的图
+  （旧 S9 binding modes、旧 S15 5-HTP pose）尚未由我复核，要跑脚本后用 `rendered_panels()` 反读。
+  投稿包仍不可宣布 ready：SI float/图注未换（26→16）、`S1--S26` 声明未改、被取代旧母图待删
+  （`verify_package.py` 当前唯一 FAIL 就是这个过渡态孤儿检查）、cover letter 与 stage 待同步。
+  唯一卡投稿动作的作者项仍是 Jiancheng Sun 邮箱＋ORCID（无记录，不可编造）。
+  【2026-11-25 会话保存】
+
+## 2026-11-24/25 — 图形重选与风格重建（本轮，未完）
+- **根因发现**：`fig_style.py` 按 Nature 成品 183 mm 设宽度，但本编译稿实测 `\textwidth`=147.1 mm
+  （最宽矢量跨度 147.1／最宽正文行 146.6 双测互证）。所有图 `\includegraphics[width=\textwidth]`
+  → 被缩到 0.80–0.94×，**22/35 张印刷字号跌破 5 pt**（最差 FigS23 3.8 pt）。旧 `audit_figures.py`
+  读的是 PDF 内原始字号、未乘排版缩放，于是 35 张全报 OK——今天"审计全绿"是假绿。
+- **更深一层根因**：`bbox_inches="tight"` 把请求 147 mm 的画布裁成 118–140 mm，`width=\textwidth`
+  再放大不确定的比例 → 印刷字号跨图 2.17 倍散布（3.8→8.2 pt）。改定宽作图后 scale=1.000，
+  authored pt == printed pt。
+- **闸门化**：`save_pub()` 写完读回 PDF 自审四项（印刷字号地板、画布等宽、`panels=N` 必须真标出
+  a..N、PDF 文本项不得少于 SVG 的 80%）。第 4 项是堵「手动 add_axes 图里 transAxes/annotate 文本
+  在 SVG 保留、PDF/PNG 静默丢失」——用 12 个故意推出画布的标注实测（PDF 22／SVG 31 正确拒绝）。
+  `panels=1` 规则我一开始写反（要求单面板标 "a"），已改为单面板禁止带字母。
+- **图注↔画面不符（本轮新查）**：11 张图图注列了 (a)(b)(c) 而画面无任何面板标签；Fig.5 图注只描述
+  1 个面板实际画了 3 个。→ 图注面板字母必须 `rendered_panels()` 从画面反读，不许照旧图注抄。
+- **配色根本没迁**：今天 15:16 那轮 restyle 只改字体，Fig5 节点/条形仍是 tab10 默认色。
+- **子代理数字全部独立复算**：`03_Analysis/verify_mutation_rates.py` 只共用数据字典、计数从 MAF
+  重跑。确认正文 V120I/LUSC/STAD/SKCM/「12 of 18」四处错；**驳回子代理一条**——它报非沉默 114，
+  我先算出 103，复算发现是我自己踩了标签坑（这份 MAF 写 `Nonsense_Mutation` 非 MC3 规范的
+  `Nonsense`，漏 11 个截断），**正文 114 正确**，脚本已 assert 钉死。
+- **巴比妥主张改正**：查 `screening_master_results.csv` 证实 12 个巴比妥全在那 440 个化合物里，
+  11 个 <−7.0，heptabarbital −5.997 是唯一非命中；正文原写"全部 8 个低于 −7.0"和"8/8"。
+- **无源数据暴露**：见 current_focus 的 Fig.6c 条。`verify_package.py` 的"回源重算"机制对这四个数
+  无效（无源可回），所以全绿等于沉默，不等于通过。
+- 新增可复跑审计：`audit_print_layout.py`、`audit_legend_panels.py`、`verify_mutation_rates.py`、
+  `test_fig_style_gate.py`；`stage_snapp.py` 改为从 tex 反推主图清单且只打包被引用的 PDF；
+  `verify_package.py` 加"目录里有但正文未引用"反向检查（zip 是按目录全量打的，旧母图不删就会跟新图
+  一起寄给编辑）。
+- 运行时：出图必须用 `C:\Users\woodh\AppData\Local\Python\pythoncore-3.14-64\python.exe`；
+  `smvt-md` 一碰 canvas.draw 就 0xC0000409 崩进程。
+- 教训：共享样式模块 `fig_style.py` 被两个执行包同时改会造出死代码 shim 并卡住别的路（本轮 SI
+   lane 就被我自己的编辑窗口卡了 20 分钟零产出）。
+
 
 ## 2026-11-23 — npj 迁移（本轮完成）
 - **模板**：PLOS article 壳（geometry/authblk/cite/marvosym + \begin{abstract}）→ Springer Nature **sn-jnl** 官方类（pdflatex + sn-nature 数字引用）；作者块改 \author/\affil/\equalcont/\email，\abstract{}/\keywords{}/\maketitle

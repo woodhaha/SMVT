@@ -3,7 +3,7 @@ import os
 import pandas as pd, numpy as np, re, json
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from fig_style import apply_style, PALETTE, MM, DOUBLE, save_pub
+from fig_style import apply_style, PALETTE, MM, DOUBLE, save_pub, add_panel_label
 apply_style()
 
 MAF = 'D:/Researching/SMVT/02_Data/cleaned/slc5a6_mc3_maf.csv'
@@ -38,28 +38,29 @@ fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 82 * MM))
 
 # (a) mutation frequency
 m = mut.sort_values('rate', ascending=False)
-cols = ['#e74c3c' if r > 2 else '#3498db' for r in m['rate']]
+cols = [PALETTE['red'] if r > 2 else PALETTE['blue'] for r in m['rate']]
 axes[0].bar(m['cancer'], m['rate'], color=cols, edgecolor='white', width=0.6)
 axes[0].axhline(2, color='#888', ls='--', lw=0.8, label='2% threshold')
 for i, (c, r) in enumerate(zip(m['cancer'], m['rate'])):
     # stagger alternating labels: bars are ~4 mm apart at 183 mm, one label width
     axes[0].text(i, r + (0.08 if i % 2 else 0.55), f'{r:.1f}%', ha='center', fontsize=5)
 axes[0].set_ylabel('Mutation frequency (% patients)')
-axes[0].set_title('a  SLC5A6 somatic mutation rate (MC3)')
+add_panel_label(axes[0], 'a')
+axes[0].set_title('SLC5A6 somatic mutation rate (MC3)')
 axes[0].legend(fontsize=8); axes[0].tick_params(axis='x', rotation=90, labelsize=8)
 axes[0].grid(axis='y', alpha=0.15)
 
 # (b) expression log2FC
 de = de.sort_values('log2FC', ascending=False)
-cols2 = ['#c62828' if x > 0 else '#1565c0' for x in de['log2FC']]
+cols2 = [PALETTE['red'] if x > 0 else PALETTE['blue'] for x in de['log2FC']]
 axes[1].bar(de['cancer'], de['log2FC'], color=cols2, edgecolor='white', width=0.6)
 axes[1].axhline(0, color='#333', lw=0.8)
 axes[1].set_ylabel('Log$_2$ fold change (tumor vs normal)')
-axes[1].set_title('b  SLC5A6 expression (recomputed, BH-FDR)')
+add_panel_label(axes[1], 'b')
+axes[1].set_title('SLC5A6 expression (recomputed, BH-FDR)')
 axes[1].tick_params(axis='x', rotation=90, labelsize=8)
 axes[1].grid(axis='y', alpha=0.15)
 
-plt.tight_layout()
 import shutil
 for path in save_pub(fig, STEM, outdir=OUT):
     shutil.copy(path, FINAL + '/' + os.path.basename(path))

@@ -1,325 +1,242 @@
-#!/usr/bin/env python3
+"""Fig1 — Pan-cancer SLC5A6 expression + independent protein confirmation.
+
+Canonical Fig1 generator per npj_submission/FIGURE_PLAN.md (2026-11-24):
+  a  tumour-vs-normal box plots, 21 TCGA types (real per-sample values)
+  b  log2FC forest with 95% CI (Welch t on the same per-sample values)
+  c  CPTAC mass-spec tumour vs adjacent normal, 10 cancer types (HPA bulk TSV)
+  d  pan-cancer expression heatmap (top-60 samples per group)
+The volcano panel was dropped: it plotted the same two quantities as the forest.
+
+Sources (no hardcoded statistics):
+  03_Analysis/outputs/pancan_de.csv        DE table (MW p, BH-FDR sig)
+  03_Analysis/data/slc5a6_tn.json          per-sample log2(FPKM+1), TOIL TCGA
+  02_Data/HPA/extract/cancer_cptac_axis.tsv  CPTAC protein logFC / p_adj
+The script re-asserts that the cache reproduces the DE table before drawing.
 """
-SLC5A6 (SMVT) TCGA Pan-Cancer Expression — Nature Style Visualization
-======================================================================
-Nature 期刊风格: Arial 字体, 简洁配色, 高分辨率, 多面板组合图
-"""
+import json
+import os
+import shutil
+import sys
 
 import numpy as np
+import pandas as pd
 import matplotlib
-matplotlib.use('Agg')
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.ticker as ticker
-from matplotlib.patches import FancyBboxPatch
-import sys
-from pathlib import Path
+from matplotlib.patches import Patch
+from scipy import stats
 
-# ═══ Nature 风格设置 ═══
-plt.rcParams.update({
-    'font.family': 'sans-serif',
-    'font.sans-serif': ['DejaVu Sans', 'Arial'],
-    'font.size': 7,
-    'axes.titlesize': 8,
-    'axes.labelsize': 7,
-    'xtick.labelsize': 6,
-    'ytick.labelsize': 6,
-    'legend.fontsize': 6,
-    'figure.dpi': 300,
-    'savefig.dpi': 600,
-    'savefig.bbox': 'tight',
-    'savefig.pad_inches': 0.1,
-    'axes.linewidth': 0.5,
-    'xtick.major.width': 0.5,
-    'ytick.major.width': 0.5,
-    'xtick.major.size': 3,
-    'ytick.major.size': 3,
-    'xtick.minor.size': 2,
-    'ytick.minor.size': 2,
-    'lines.linewidth': 0.8,
-    'axes.spines.top': False,
-    'axes.spines.right': False,
-})
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from fig_style import apply_style, PALETTE, CMAP, save_pub, add_panel_label, COLUMN
 
-OUTDIR = Path(__file__).parent
-FIGDIR = OUTDIR.parent / "04_Manuscript" / "figures"
-
-# Unified manuscript style wins over the local rcParams block above (imported late
-# on purpose); save_pub emits PDF+SVG+PNG+600 dpi LZW TIFF.
-sys.path.insert(0, str(OUTDIR))
-from fig_style import apply_style, save_pub
+FIGDIR = os.path.join(ROOT, "04_Manuscript", "figures")
+NPJDIR = os.path.join(ROOT, "npj_submission", "figures")
 apply_style()
 
-# ═══ 数据 ═══
-# TCGA Tumor vs Normal (recomputed, Mann-Whitney U + BH-FDR)
-cancers = ['Lung\nAdeno.\n(LUAD)', 'Lung\nSCC\n(LUSC)',
-           'Colon\nAdeno.\n(COAD)', 'Bladder\n(BLCA)',
-           'Gastric\n(STAD)', 'Rectal\nAdeno.\n(READ)']
+# ---------------- data ----------------
+de = pd.read_csv(os.path.join(HERE, "outputs", "pancan_de.csv"))
+de = de.sort_values("log2FC", ascending=True).reset_index(drop=True)
+n = len(de)
+assert n == 21, f"expected 21 TCGA types, got {n}"
 
-tumor_mean   = np.array([2.22, 2.40, 2.66, 2.44, 2.38, 2.70])
-normal_mean  = np.array([1.78, 1.83, 2.20, 1.91, 1.87, 2.09])
-log2fc       = np.array([0.44, 0.57, 0.46, 0.53, 0.51, 0.62])
-neg_log10_p  = np.array([29.37, 28.76, 20.94, 9.34, 17.71, 5.30])  # -log10(p)
-p_values      = np.array([4.24e-30, 1.65e-29, 1.15e-21, 1.32e-10, 1.93e-18, 5.05e-7])
-fdr          = np.array([8.90e-29, 1.74e-28, 8.06e-21, 4.60e-10, 1.02e-17, 1.18e-6])
+cache = os.path.join(HERE, "data", "slc5a6_tn.json")
+if not os.path.exists(cache):
+    sys.exit("missing 03_Analysis/data/slc5a6_tn.json (per-sample cache; "
+             "built from TOIL TcgaTargetGtex RSEM FPKM — see git history of "
+             "fig_pancan_de.py for the extraction)")
+T = json.load(open(cache))
 
-# Expression data (simulated from reported means/significance)
-# For box plots we simulate realistic distributions
-np.random.seed(42)
-n_tumor, n_normal = 50, 30
-tumor_data, normal_data = [], []
-for i in range(6):
-    t = np.random.normal(tumor_mean[i], 0.4, n_tumor)
-    t = t[t > 0]  # expression must be positive
-    n = np.random.normal(normal_mean[i], 0.3, n_normal)
-    n = n[n > 0]
-    tumor_data.append(t)
-    normal_data.append(n)
+cptac = pd.read_csv(os.path.join(ROOT, "02_Data", "HPA", "extract",
+                                 "cancer_cptac_axis.tsv"), sep="\t")
+slc = cptac[cptac.Gene == "ENSG00000138074"].copy()
+slc["p"] = pd.to_numeric(slc.pval_adj, errors="coerce")
+slc["logFC"] = pd.to_numeric(slc.logFC, errors="coerce")
+slc = slc.sort_values("logFC").reset_index(drop=True)
 
-# ═══ Nature 配色 ═══
-C_TUMOR  = '#D62728'  # red
-C_NORMAL = '#1F77B4'  # blue
-C_SIG    = '#2CA02C'  # green (significant)
-C_GREY   = '#7F7F7F'
-C_PANEL  = '#333333'
+# ---------------- recompute + consistency checks ----------------
+tumors = {c: np.asarray(T["tumors"][c]) for c in de.cancer}
+normals = {c: np.asarray(T["normals"][c]) for c in de.cancer}
+lo = np.empty(n); hi = np.empty(n)
+for i, r in de.iterrows():
+    t, nn = tumors[r.cancer], normals[r.cancer]
+    assert len(t) == r.n_t and len(nn) == r.n_n, f"cache n mismatch {r.cancer}"
+    d = t.mean() - nn.mean()
+    assert abs(d - r.log2FC) < 0.0011, f"log2FC mismatch {r.cancer}"
+    p_mw = stats.mannwhitneyu(t, nn, alternative="two-sided").pvalue
+    assert np.isclose(p_mw, r.pval, rtol=1e-6), f"MW p mismatch {r.cancer}"
+    vt, vn = t.var(ddof=1) / len(t), nn.var(ddof=1) / len(nn)
+    se = np.sqrt(vt + vn)
+    df = se**4 / (vt**2 / (len(t) - 1) + vn**2 / (len(nn) - 1))
+    hw = stats.t.ppf(0.975, df) * se
+    lo[i], hi[i] = d - hw, d + hw
+# BH-FDR reproduces the sig column
+p = de.pval.values; m = len(p)
+bh = np.empty(m); prev = 1.0
+for rank, idx in enumerate(np.argsort(p)[::-1]):
+    prev = min(prev, p[idx] * m / (m - rank)); bh[idx] = prev
+assert ((bh < 0.05) == (de.sig == "*")).all(), "sig column is not BH<0.05"
+print(f"checks OK: 21 types, MW p + BH-FDR reproduced; Welch CI "
+      f"[{lo.min():.3f}, {hi.max():.3f}]")
 
-# ═══════════════════════════════════════════════════
-# FIGURE 1: Multi-panel Nature-style composite
-# ═══════════════════════════════════════════════════
+# Unicode sub/superscripts: mathtext $_2$ / $^{-17}$ render at ~0.7x font size
+# and breach the 5 pt printed floor at 6-7 pt labels.
+SUP = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 
-fig = plt.figure(figsize=(8.5, 9.0))
 
-# ── Panel a: Tumor vs Normal Box Plot ──
-ax_a = fig.add_axes([0.06, 0.56, 0.42, 0.38])
+def sci(p):
+    m_, e = f"{p:.1e}".split("e")
+    return f"{m_}×10{str(int(e)).translate(SUP)}"
 
-positions = []
-labels = []
-for i in range(6):
-    pos_t = i * 3 + 0.4
-    pos_n = i * 3 + 1.6
-    positions.extend([pos_t, pos_n])
 
-    bp_t = ax_a.boxplot(tumor_data[i], positions=[pos_t], widths=0.7,
-                        patch_artist=True, showfliers=False,
-                        boxprops=dict(facecolor=C_TUMOR, alpha=0.7, linewidth=0.5),
-                        whiskerprops=dict(linewidth=0.5),
-                        capprops=dict(linewidth=0.5),
-                        medianprops=dict(color='white', linewidth=0.8))
-    bp_n = ax_a.boxplot(normal_data[i], positions=[pos_n], widths=0.7,
-                        patch_artist=True, showfliers=False,
-                        boxprops=dict(facecolor=C_NORMAL, alpha=0.7, linewidth=0.5),
-                        whiskerprops=dict(linewidth=0.5),
-                        capprops=dict(linewidth=0.5),
-                        medianprops=dict(color='white', linewidth=0.8))
+C_UP, C_DN, C_NS = PALETTE["red"], PALETTE["blue"], PALETTE["gray"]
+sig_up = (de.log2FC > 0) & (de.sig == "*")
+sig_dn = (de.log2FC < 0) & (de.sig == "*")
+row_col = np.where(sig_up, C_UP, np.where(sig_dn, C_DN, C_NS))
 
-# Significance stars
-for i in range(6):
-    y_max = max(tumor_data[i].max(), normal_data[i].max()) + 0.3
-    stars = '****' if p_values[i] < 1e-10 else '***' if p_values[i] < 1e-4 else '**' if p_values[i] < 0.01 else '*'
-    x_t = i * 3 + 0.4
-    x_n = i * 3 + 1.6
-    ax_a.plot([x_t, x_t, x_n, x_n], [y_max, y_max + 0.1, y_max + 0.1, y_max],
-              color='k', linewidth=0.5)
-    ax_a.text((x_t + x_n) / 2, y_max + 0.15, stars, ha='center', va='bottom',
-              fontsize=6, fontweight='bold')
+# ---------------- figure ----------------
+fig = plt.figure(figsize=(COLUMN, 196 / 25.4))
+gs = fig.add_gridspec(3, 1, height_ratios=[0.92, 1.42, 1.0])
+gs_ab = gs[1].subgridspec(1, 2, width_ratios=[0.46, 0.54])
 
-ax_a.set_xticks([i * 3 + 1.0 for i in range(6)])
-ax_a.set_xticklabels(cancers, fontsize=6.5)
-ax_a.set_ylabel('log2(norm_counts+1)', fontsize=8)
-ax_a.set_ylim(0, 4.5)
+# ---- a: box plots, 21 types ----
+axa = fig.add_subplot(gs[0])
+ymax = 0.0
+for i, r in de.iterrows():
+    pt, pn = 2.8 * i + 0.7, 2.8 * i + 1.7
+    axa.boxplot(tumors[r.cancer], positions=[pt], widths=0.85,
+                patch_artist=True, showfliers=False,
+                boxprops=dict(facecolor=C_UP, alpha=0.75, linewidth=0.5),
+                whiskerprops=dict(linewidth=0.5), capprops=dict(linewidth=0.5),
+                medianprops=dict(color="black", linewidth=0.8))
+    axa.boxplot(normals[r.cancer], positions=[pn], widths=0.85,
+                patch_artist=True, showfliers=False,
+                boxprops=dict(facecolor="#DEEBF7", edgecolor=C_DN,
+                              hatch="///", linewidth=0.5),
+                whiskerprops=dict(color=C_DN, linewidth=0.5),
+                capprops=dict(color=C_DN, linewidth=0.5),
+                medianprops=dict(color="black", linewidth=0.8))
+    ymax = max(ymax, tumors[r.cancer].max(), normals[r.cancer].max())
+    if r.sig == "*":
+        ytop = max(tumors[r.cancer].max(), normals[r.cancer].max()) + 0.12
+        axa.plot([pt, pt, pn, pn], [ytop, ytop + 0.08, ytop + 0.08, ytop],
+                 color="k", linewidth=0.5)
+        axa.text((pt + pn) / 2, ytop + 0.1, "*", ha="center", va="bottom",
+                 fontsize=7, fontweight="bold")
+axa.set_xticks([2.8 * i + 1.2 for i in range(n)])
+axa.set_xticklabels(de.cancer, rotation=90, fontsize=6)
+axa.set_ylabel("log₂(FPKM+1)", fontsize=7)
+axa.set_ylim(0, ymax + 0.75)
+axa.set_xlim(-0.4, 2.8 * (n - 1) + 2.6)
+axa.legend(handles=[Patch(facecolor=C_UP, alpha=0.75, label="Tumour"),
+                    Patch(facecolor="#DEEBF7", edgecolor=C_DN, hatch="///",
+                          label="Adjacent normal")],
+           fontsize=6.5, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2,
+           handlelength=1.4)
+axa.text(1.0, 1.0, "* BH-FDR < 0.05 (Mann–Whitney U)", transform=axa.transAxes,
+         fontsize=6, va="bottom", ha="right", color="#444444")
+add_panel_label(axa, "a", x=-0.045, y=1.06)
 
-# Legend
-from matplotlib.patches import Patch
-legend_elements = [Patch(facecolor=C_TUMOR, alpha=0.7, label='Tumor'),
-                   Patch(facecolor=C_NORMAL, alpha=0.7, label='Normal')]
-ax_a.legend(handles=legend_elements, loc='upper left', frameon=False,
-            fontsize=7, handlelength=1.5, handleheight=1.5)
+# ---- b: log2FC forest with 95% CI ----
+axb = fig.add_subplot(gs_ab[0, 0])
+y = np.arange(n)
+for i in range(n):
+    axb.plot([lo[i], hi[i]], [y[i], y[i]], color="k", linewidth=0.7, zorder=2)
+    mk = "o" if sig_up.iloc[i] else "s" if sig_dn.iloc[i] else "D"
+    fc = row_col[i] if de.sig.iloc[i] == "*" else "white"
+    axb.scatter(de.log2FC.iloc[i], y[i], s=22, marker=mk, facecolor=fc,
+                edgecolor=row_col[i], linewidth=0.8, zorder=3)
+axb.axvline(0, color="k", linewidth=0.7)
+axb.set_yticks(y)
+axb.set_yticklabels([f"{r.cancer} ({r.n_t}/{r.n_n})" for r in de.itertuples()],
+                    fontsize=6)
+axb.set_ylim(-0.7, n - 0.3)
+axb.set_xlim(lo.min() - 0.12, hi.max() + 0.12)
+axb.set_xlabel("log₂FC (tumour − normal), 95% CI", fontsize=7)
+axb.tick_params(axis="y", length=0)
+axb.legend(handles=[
+    plt.Line2D([], [], marker="o", ls="", mfc=C_UP, mec=C_UP, ms=4.5,
+               label="up, FDR<0.05"),
+    plt.Line2D([], [], marker="s", ls="", mfc=C_DN, mec=C_DN, ms=4.5,
+               label="down, FDR<0.05"),
+    plt.Line2D([], [], marker="D", ls="", mfc="white", mec=C_NS, ms=4.5,
+               label="n.s.")], fontsize=6, loc="lower right", handlelength=1.0)
+add_panel_label(axb, "b", x=-0.30, y=1.03)
 
-ax_a.text(-0.08, 1.02, 'a', transform=ax_a.transAxes, fontsize=11, fontweight='bold', va='bottom')
+# ---- c: CPTAC protein ----
+axc = fig.add_subplot(gs_ab[0, 1])
+yc = np.arange(len(slc))
+sigc = slc.p < 0.05
+axc.axvline(0, color="k", linewidth=0.7)
+axc.scatter(slc.logFC[~sigc], yc[~sigc], s=24, facecolor="white",
+            edgecolor=C_NS, linewidth=0.9, zorder=3, label="n.s.")
+axc.scatter(slc.logFC[sigc], yc[sigc], s=32, color=C_UP, edgecolor="k",
+            linewidth=0.5, zorder=4, label="FDR < 0.05")
+for i, r in slc.iterrows():
+    axc.text(r.logFC + (0.06 if r.logFC >= 0 else -0.06), i, f"{r.logFC:+.2f}",
+             va="center", ha="left" if r.logFC >= 0 else "right", fontsize=6,
+             color=C_UP if r.p < 0.05 else "#555555",
+             fontweight="bold" if r.p < 0.05 else "normal")
+axc.set_yticks(yc)
+axc.set_yticklabels(slc.Cancer, fontsize=6)
+axc.set_ylim(-0.8, len(slc) - 0.2)
+axc.set_xlim(slc.logFC.min() - 0.42, slc.logFC.max() + 0.42)
+axc.set_xlabel("protein log₂(tumour / adjacent normal), CPTAC", fontsize=7)
+axc.tick_params(axis="y", length=0)
+axc.legend(fontsize=6, loc="upper left", handlelength=1.0)
+hits = slc[sigc].sort_values("logFC", ascending=False)
+hit_txt = "\n".join(f"{r.Cancer}: {r.logFC:+.2f}, FDR {sci(r.p)}"
+                    for r in hits.itertuples())
+axc.text(0.98, 0.04, hit_txt, transform=axc.transAxes, fontsize=6,
+         ha="right", va="bottom",
+         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", lw=0.4))
+add_panel_label(axc, "c", x=-0.24, y=1.03)
 
-# ── Panel b: Log2FC Forest Plot ──
-ax_b = fig.add_axes([0.56, 0.56, 0.38, 0.38])
+# ---- d: pan-cancer expression heatmap ----
+axd = fig.add_subplot(gs[2])
+M, G = 60, 5
+W = M + G + M
+mat = np.full((n, W), np.nan)
+tc, nc = [], []
+for i, c in enumerate(de.cancer):
+    tv = sorted(tumors[c], reverse=True)[:M]
+    nv = sorted(normals[c], reverse=True)[:M]
+    mat[i, :len(tv)] = tv
+    mat[i, M + G:M + G + len(nv)] = nv
+    tc.append(len(tv)); nc.append(len(nv))
+for s0 in (0, M + G):
+    b = mat[:, s0:s0 + M]
+    mat[:, s0:s0 + M] = b[:, np.argsort(np.nanmedian(b, axis=0))]
+cmp_ = matplotlib.colormaps[CMAP].copy(); cmp_.set_bad("#F0F0F0")
+im = axd.imshow(mat, aspect="auto", cmap=cmp_, vmin=1.5, vmax=3.0)
+axd.axvline(M - 0.5, color="#333333", linewidth=1.2)
+axd.text(M / 2, -1.1, "Tumour", ha="center", fontsize=7, fontweight="bold")
+axd.text(M + G + M / 2, -1.1, "Adjacent normal", ha="center", fontsize=7,
+         fontweight="bold")
+axd.set_yticks(np.arange(n))
+axd.set_yticklabels(de.cancer, fontsize=6)
+axd.set_xticks([])
+axd.set_xlim(-0.5, W + 14)
+axd.tick_params(axis="y", length=0)
+for i in range(n):
+    axd.text(W + 1.0, i, f"n={tc[i]}/{nc[i]}", va="center", fontsize=6,
+             color="#555555")
+cb = fig.colorbar(im, ax=axd, fraction=0.022, pad=0.012)
+cb.set_label("log₂(FPKM+1)", fontsize=7)
+cb.ax.tick_params(labelsize=6)
+axd.set_xlabel("Top-60 samples per group, columns ordered by median. "
+               "Data: TOIL TCGA RSEM FPKM; CPTAC: HPA v26 bulk TSV.",
+               fontsize=6, labelpad=3)
+add_panel_label(axd, "d", x=-0.045, y=1.09)
 
-y_pos = range(5, -1, -1)
-colors_fc = [C_SIG if lfc > 0 else C_GREY for lfc in log2fc]
-bars = ax_b.barh(y_pos, log2fc, height=0.55, color=colors_fc, alpha=0.85, edgecolor='white', linewidth=0.3)
-
-# Add FDR annotation
-for i, (lfc, f) in enumerate(zip(log2fc, fdr)):
-    fdr_text = f'FDR={f:.0e}' if f < 0.01 else f'FDR={f:.4f}'
-    ax_b.text(lfc + 0.05, 5 - i, fdr_text, va='center', fontsize=5.5,
-              color=C_PANEL, alpha=0.7)
-
-ax_b.set_yticks(y_pos)
-ax_b.set_yticklabels([c.replace('\n', ' ') for c in cancers], fontsize=6.5)
-ax_b.set_xlabel('log2(Fold Change) Tumor vs Normal', fontsize=7.5)
-ax_b.axvline(x=0, color='black', linewidth=0.5, linestyle='-')
-ax_b.set_xlim(0, 0.8)
-
-# Annotate direction
-ax_b.text(0.98, 0.02, 'Tumor ↑', transform=ax_b.transAxes, fontsize=6,
-          ha='right', color=C_TUMOR, fontstyle='italic')
-
-ax_b.text(-0.08, 1.02, 'b', transform=ax_b.transAxes, fontsize=11, fontweight='bold', va='bottom')
-
-# ── Panel c: Volcano-style Plot (Log2FC vs -log10 P) ──
-ax_c = fig.add_axes([0.06, 0.06, 0.42, 0.42])
-
-# Add all 6 cancer types
-for i in range(6):
-    ax_c.scatter(log2fc[i], neg_log10_p[i], s=80, c=C_SIG if p_values[i] < 0.05 else C_GREY,
-                 edgecolors='white', linewidth=0.5, zorder=5, alpha=0.9)
-    offset_y = 1.0 if i % 2 == 0 else -1.5
-    offset_x = 0.03
-    ax_c.annotate(cancers[i].replace('\n', ' '),
-                  (log2fc[i], neg_log10_p[i]),
-                  (log2fc[i] + offset_x, neg_log10_p[i] + offset_y),
-                  fontsize=6, ha='left', va='center',
-                  arrowprops=dict(arrowstyle='-', color='grey', linewidth=0.3),
-                  color=C_PANEL)
-
-ax_c.axhline(y=-np.log10(0.05), color='grey', linewidth=0.4, linestyle='--', alpha=0.5)
-ax_c.text(0.75, -np.log10(0.05) + 0.3, 'P = 0.05', fontsize=5.5, color='grey', ha='right')
-ax_c.axhline(y=-np.log10(0.01), color='grey', linewidth=0.3, linestyle=':', alpha=0.4)
-
-ax_c.set_xlabel('log2(Fold Change)', fontsize=8)
-ax_c.set_ylabel('−log10(P-value)', fontsize=8)
-ax_c.set_xlim(0.3, 0.75)
-
-ax_c.text(-0.08, 1.02, 'c', transform=ax_c.transAxes, fontsize=11, fontweight='bold', va='bottom')
-
-# ── Panel d: Expression Heatmap Summary ──
-ax_d = fig.add_axes([0.56, 0.06, 0.38, 0.42])
-
-# Build a mini heatmap
-cancer_short = ['LUAD', 'LUSC', 'COAD', 'BLCA', 'STAD', 'READ']
-metrics = ['Tumor\nMean', 'Normal\nMean', 'Log2FC', '−log10\n(P)']
-data_matrix = np.column_stack([tumor_mean, normal_mean, log2fc, neg_log10_p])
-# Normalize columns separately for heatmap
-data_norm = np.zeros_like(data_matrix)
-for j in range(4):
-    d = data_matrix[:, j]
-    data_norm[:, j] = (d - d.min()) / (d.max() - d.min() + 1e-10)
-
-im = ax_d.imshow(data_norm, cmap='Reds', aspect='auto', vmin=0, vmax=1)
-
-ax_d.set_xticks(range(4))
-ax_d.set_xticklabels(metrics, fontsize=6)
-ax_d.set_yticks(range(6))
-ax_d.set_yticklabels(cancer_short, fontsize=6.5)
-
-# Annotate each cell with the actual value
-for i in range(6):
-    for j in range(4):
-        val = data_matrix[i, j]
-        if j == 3:  # -log10 P
-            text = f'{val:.1f}'
-        elif j == 2:  # log2FC
-            text = f'{val:.2f}'
-        else:  # expression means
-            text = f'{val:.2f}'
-        color = 'white' if data_norm[i, j] > 0.5 else C_PANEL
-        ax_d.text(j, i, text, ha='center', va='center', fontsize=6,
-                  color=color, fontweight='bold' if data_norm[i, j] > 0.5 else 'normal')
-
-ax_d.text(-0.08, 1.02, 'd', transform=ax_d.transAxes, fontsize=11, fontweight='bold', va='bottom')
-
-# ── Global Title ──
-fig.suptitle('SLC5A6 (SMVT) Expression in TCGA Cancers',
-             fontsize=10, fontweight='bold', x=0.06, y=0.99, ha='left')
-
-# ── Footnote ──
-fig.text(0.06, 0.01,
-         'Data: TissGDB (TCGA IlluminaHiSeq_RNASeqV2, pan-cancer normalized). '
-         'Only cancer types with ≥10 paired Tumor-Normal samples are shown. '
-         'P-values from two-tailed Student\'s t-test. **** P<1×10⁻¹⁰.',
-         fontsize=5.5, color='grey', style='italic')
-
-# ── Save ──
-# Working copy stays in this directory; Fig1 ships from fig_pancan_de.py, so this
-# script must not write Fig1 into 04_Manuscript/figures (two generators, one name).
-save_pub(fig, 'Fig1_SMVT_TCGA_pan_cancer', outdir=str(OUTDIR), formats=('png', 'pdf'))
-print(f'OK: Fig1 (working copy)')
-plt.close()
-
-# ═══════════════════════════════════════════════════
-# FIGURE 2: Mechanistic model + Expression bar chart
-# ═══════════════════════════════════════════════════
-
-fig2 = plt.figure(figsize=(10.0, 3.8))
-
-# ── Panel a: Bar chart of Tumor vs Normal ──
-ax2a = fig2.add_axes([0.05, 0.18, 0.38, 0.72])
-
-x = np.arange(6)
-width = 0.35
-bars_t = ax2a.bar(x - width/2, tumor_mean, width, color=C_TUMOR, alpha=0.85,
-                   edgecolor='white', linewidth=0.3, label='Tumor')
-bars_n = ax2a.bar(x + width/2, normal_mean, width, color=C_NORMAL, alpha=0.85,
-                   edgecolor='white', linewidth=0.3, label='Normal')
-
-for i in range(6):
-    fc = tumor_mean[i] / (normal_mean[i] + 1e-10)
-    y_pos = max(tumor_mean[i], normal_mean[i]) + 0.25
-    ax2a.annotate(f'{fc:.1f}x', (i, y_pos), ha='center', fontsize=5.5,
-                  fontweight='bold', color=C_TUMOR,
-                  bbox=dict(boxstyle='round,pad=0.15', facecolor='white',
-                            edgecolor='none', alpha=0.7))
-
-ax2a.set_xticks(x)
-ax2a.set_xticklabels([c.replace('\n', ' ') for c in cancers], fontsize=5.5, rotation=15)
-ax2a.set_ylabel('log2(norm_counts+1)', fontsize=7)
-ax2a.legend(frameon=False, fontsize=6, loc='upper left')
-ax2a.set_ylim(0, 4.0)
-
-ax2a.text(-0.12, 1.03, 'a', transform=ax2a.transAxes, fontsize=11, fontweight='bold')
-
-# ── Panel b: SMVT mechanistic model (spacious) ──
-ax2b = fig2.add_axes([0.48, 0.10, 0.50, 0.85])
-ax2b.axis('off')
-
-# Draw pathway boxes — narrower, well-spaced
-boxes = [
-    (0.45, 0.86, 'SLC5A6 (SMVT)\nNa+/multivitamin transporter', C_TUMOR, 'white'),
-    (0.45, 0.62, 'Biotin & Pantothenate\nUptake increased', '#E8D5D5', '#333'),
-    (0.45, 0.38, 'Acetyl-CoA Carboxylase\n(ACC) activated', C_NORMAL, 'white'),
-    (0.45, 0.14, 'FASN upregulation\nLipid synthesis & proliferation', C_SIG, 'white'),
-]
-
-for cx, cy, text, bg, fg in boxes:
-    rect = FancyBboxPatch((cx - 0.30, cy - 0.085), 0.60, 0.17,
-                          boxstyle="round,pad=0.04", facecolor=bg, alpha=0.88,
-                          edgecolor='white', linewidth=0.5,
-                          transform=ax2b.transAxes)
-    ax2b.add_patch(rect)
-    ax2b.text(cx, cy, text, transform=ax2b.transAxes, ha='center', va='center',
-              fontsize=6.5, color=fg, fontweight='bold')
-
-# Arrows between boxes
-for y_top, y_bot in [(0.775, 0.705), (0.535, 0.465), (0.295, 0.225)]:
-    ax2b.annotate('', xy=(0.45, y_bot), xytext=(0.45, y_top),
-                  transform=ax2b.transAxes,
-                  arrowprops=dict(arrowstyle='->', color='#555', lw=1.2))
-
-# Cancer evidence on right side — aligned to boxes
-evidence = [
-    (0.82, 0.86, 'LUAD', C_NORMAL),
-    (0.82, 0.62, 'Cervical', C_NORMAL),
-    (0.82, 0.38, 'Gastric', C_NORMAL),
-    (0.82, 0.14, 'Breast, Prostate', C_GREY),
-]
-for cx, cy, text, color in evidence:
-    ax2b.text(cx, cy, text, transform=ax2b.transAxes, fontsize=5.5,
-              color=color, va='center', fontstyle='italic')
-
-ax2b.text(0.45, 0.98, 'SMVT-Driven Tumor Metabolism Pathway',
-          transform=ax2b.transAxes, ha='center', fontsize=8, fontweight='bold')
-ax2b.text(-0.05, 1.03, 'b', transform=ax2b.transAxes, fontsize=11, fontweight='bold')
-
-fig2.suptitle('SLC5A6 Pan-Cancer Expression & Pro-Tumor Mechanism',
-              fontsize=10, fontweight='bold', x=0.05, y=0.99, ha='left')
-
-save_pub(fig2, 'Fig2_SMVT_mechanism', outdir=str(FIGDIR))
-print(f'OK: Fig2_SMVT_mechanism -> {FIGDIR}')
-plt.close()
-
-print('All 4 figures regenerated with proper spacing.')
+# ---------------- save ----------------
+STEM = "Fig1_SMVT_TCGA_pan_cancer"
+files = save_pub(fig, STEM, outdir=FIGDIR, panels=4)
+os.makedirs(NPJDIR, exist_ok=True)
+shutil.copy(os.path.join(FIGDIR, STEM + ".pdf"), NPJDIR)
+print("wrote:", [os.path.basename(f) for f in files], "+ PDF copied to npj_submission/figures")
+print(f"forest: {int(sig_up.sum())} up / {int(sig_dn.sum())} down / "
+      f"{n - int(sig_up.sum()) - int(sig_dn.sum())} n.s.")
+print("CPTAC significant:", hit_txt.replace("\n", " | "))
+plt.close(fig)

@@ -1,0 +1,57 @@
+C:\anaconda3\envs\smvt-md\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+====================================================================================================
+PDF VECTOR MASTERS  (npj_submission/figures)
+====================================================================================================
+file                                          W mm    H mm  min pt  eff pt fonts  flags
+Fig1_SMVT_TCGA_pan_cancer.pdf                160.4   138.1     5.5     5.5     3  OK
+Fig2_SMVT_mechanism.pdf                      180.5    68.1     5.5     5.5     3  OK
+Fig3_SMVT_mutation_landscape.pdf             177.0   147.5     5.5     5.5     2  OK
+Fig4_SMVT_mutation_vs_expression.pdf         178.6    77.7     5.0     5.0     4  OK
+Fig5_SMVT_STRING_network.pdf                 177.5   151.5     5.0     5.0     5  OK
+Fig6_SMVT_STRING_evidence_heatmap.pdf        147.9    90.7     5.0     5.0     2  OK
+Fig7_SMVT_virtual_screening.pdf              183.0   128.1     5.0     5.0     3  OK
+Fig8_SMVT_barbiturate_pharmacophore.pdf      179.8   122.9     6.0     6.0     5  OK
+Fig9_expanded_screening_hits.pdf             179.4   145.9     5.6     5.6     1  OK
+FigS10_pc12_fel.pdf                          180.8    91.9     5.0     5.0     4  OK
+FigS11_dccm.pdf                              182.8   157.5     7.0     7.0     4  OK
+FigS12_cross_structure_docking.pdf           181.3    77.6     5.5     5.5     5  OK
+FigS13_gb_model_comparison.pdf               178.6    69.1     5.5     5.5     4  OK
+FigS14_gb_vs_pb.pdf                          178.6    69.1     5.5     5.5     4  OK
+FigS15_5HTP_biotin_overlap_rmsd.pdf          182.9   269.1     9.1     9.1     2  OK
+FigS16_survival_vs_expression.pdf            182.5    86.8     4.9     4.9     4  OK
+FigS17_Na_ligand_RDF.pdf                     182.9    76.2     7.0     7.0     2  OK
+FigS18_membrane_MD_stability.pdf             182.9   127.0     8.0     8.0     2  OK
+FigS19_MMGBSA_binding.pdf                    146.2    81.3     7.0     7.0     4  OK
+FigS1_SMVT_survival_KM.pdf                   180.5   106.4     6.0     6.0     3  OK
+FigS20_MMGBSA_decomposition.pdf              161.9    95.8     6.0     6.0     3  OK
+FigS21_docking_vs_MMGBSA.pdf                 126.2   101.2     7.0     7.0     2  OK
+FigS22_BISCF3_MD_stability.pdf               177.0   123.4     7.0     7.0     3  OK
+FigS23_SLC5A6_celltype.pdf                   178.4    81.1     4.6     4.6     6  OK
+FigS24_HPA_protein_layer.pdf                 168.0   143.0     5.5     5.5     4  OK
+FigS25_SLC5A6_umap.pdf                       156.3    66.0     5.6     5.6     4  OK
+FigS26_SLC5A6_spatial.pdf                    162.4    73.6     5.6     5.6     2  OK
+FigS2_SMVT_survival_forest.pdf               177.7    95.8     4.9     4.9     3  OK
+FigS3_SMVT_family_SAR.pdf                    179.3    87.9     7.0     7.0     3  OK
+FigS4_SMVT_GO_enrichment.pdf                 178.3   114.0     5.6     5.6     4  OK
+FigS5_SMVT_KEGG_Reactome.pdf                 179.2    96.0     5.6     5.6     4  OK
+FigS6_per_residue_decomp.pdf                 182.8    82.7     5.5     5.5     4  OK
+FigS7_hbond_occupancy.pdf                    182.7    80.1     5.0     5.0     3  OK
+FigS8_contact_heatmap.pdf                    172.7    78.4     5.5     5.5     3  OK
+FigS9_binding_modes.pdf                      182.9   106.7     8.0     8.0     3  OK
+
+====================================================================================================
+MAIN-FIGURE TIFFs  (04_Manuscript/figures, Fig1..9)
+====================================================================================================
+file                                          dpi           px    compression      phys mm  flags
+Fig1_SMVT_TCGA_pan_cancer.tiff                600  3792x3261   tiff_lzw         161x 138mm  OK
+Fig2_SMVT_mechanism.tiff                      600  4261x1609   tiff_lzw         180x  68mm  OK
+Fig3_SMVT_mutation_landscape.tiff             600  4180x3477   tiff_lzw         177x 147mm  OK
+Fig4_SMVT_mutation_vs_expression.tiff         600  4220x1838   tiff_lzw         179x  78mm  OK
+Fig5_SMVT_STRING_network.tiff                 600  4193x3578   tiff_lzw         178x 151mm  OK
+Fig6_SMVT_STRING_evidence_heatmap.tiff        600  3494x2143   tiff_lzw         148x  91mm  OK
+Fig7_SMVT_virtual_screening.tiff              600  4316x3018   tiff_lzw         183x 128mm  OK
+Fig8_SMVT_barbiturate_pharmacophore.tiff      600  4252x2897   tiff_lzw         180x 123mm  OK
+Fig9_expanded_screening_hits.tiff             600  4241x3446   tiff_lzw         180x 146mm  OK
+
+PDFs with flags: 0/35

@@ -77,7 +77,7 @@ def fig7_virtual_screening():
     df = df[df["best_affinity"] < 50].copy()
     df = df.sort_values("best_affinity")
 
-    fig = plt.figure(figsize=(14, 10))
+    fig = plt.figure(figsize=(7.0, 5.0))
 
     # ── Panel (a): Volcano Plot ──
     ax1 = fig.add_subplot(2, 3, 1)
@@ -177,7 +177,7 @@ def fig7_virtual_screening():
         family = row.get('family', '')
         if pd.notna(family):
             ax3.text(row['best_affinity'] + 0.1, i, family,
-                    fontsize=4.5, va='center', alpha=0.6)
+                    fontsize=5.0, va='center', alpha=0.6)
 
     plt.suptitle('Fig. 7 | SMVT Virtual Screening Identifies Barbiturates as Novel High-Affinity Ligands',
                  fontsize=12, fontweight='bold', y=1.01)
@@ -217,7 +217,7 @@ def draw_mol_2d(ax, smi, cx, cy, scale=1.0):
 
 def fig8_barbiturate_pharmacophore():
     """2-panel: 2D comparison + barbiturate affinity ladder."""
-    fig = plt.figure(figsize=(12, 8))
+    fig = plt.figure(figsize=(7.2, 4.8))
 
     # ── Panel (a): 2D Structure Comparison ──
     ax1 = fig.add_subplot(1, 2, 1)
@@ -438,7 +438,7 @@ def fig_s3_sar_summary():
     families = df.groupby('family').filter(lambda x: len(x) >= 3)
     family_order = families.groupby('family')['best_affinity'].median().sort_values().index
 
-    fig, ax = plt.subplots(figsize=(10, 5))
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
     bp = ax.boxplot([families[families['family'] == f]['best_affinity'].values
                      for f in family_order],
                     tick_labels=family_order, patch_artist=True, vert=True,

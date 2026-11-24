@@ -1,0 +1,47 @@
+
+measured \textwidth = 147.1 mm   (widest prose span 130.8 mm)
+
+figure                                        authW  authPt  scale  printPt  printH  issue
+------------------------------------------------------------------------------------------
+Fig1_SMVT_TCGA_pan_cancer.pdf                 160.4     5.5  0.917      5.0     127  authored 160 mm vs 147 mm column (0.92x)
+Fig2_SMVT_mechanism.pdf                       180.5     5.5  0.815      4.5      55  prints 4.5 pt < 5 pt floor; authored 180 mm vs 147 mm column (0.82x)
+Fig3_SMVT_mutation_landscape.pdf              177.0     5.5  0.831      4.6     123  prints 4.6 pt < 5 pt floor; authored 177 mm vs 147 mm column (0.83x)
+Fig4_SMVT_mutation_vs_expression.pdf          178.6     5.0  0.823      4.1      64  prints 4.1 pt < 5 pt floor; authored 179 mm vs 147 mm column (0.82x)
+Fig5_SMVT_STRING_network.pdf                  177.5     5.0  0.829      4.1     126  prints 4.1 pt < 5 pt floor; authored 178 mm vs 147 mm column (0.83x)
+Fig6_SMVT_STRING_evidence_heatmap.pdf         147.9     5.0  0.994      5.0      90  prints 5.0 pt < 5 pt floor
+Fig7_SMVT_virtual_screening.pdf               183.0     5.0  0.804      4.0     103  prints 4.0 pt < 5 pt floor; authored 183 mm vs 147 mm column (0.80x)
+Fig8_SMVT_barbiturate_pharmacophore.pdf       179.8     6.0  0.818      4.9     101  prints 4.9 pt < 5 pt floor; authored 180 mm vs 147 mm column (0.82x)
+Fig9_expanded_screening_hits.pdf              179.4     5.6  0.820      4.6     120  prints 4.6 pt < 5 pt floor; authored 179 mm vs 147 mm column (0.82x)
+FigS10_pc12_fel.pdf                           180.8     5.0  0.814      4.1      75  prints 4.1 pt < 5 pt floor; authored 181 mm vs 147 mm column (0.81x)
+FigS11_dccm.pdf                               182.8     7.0  0.805      5.6     127  authored 183 mm vs 147 mm column (0.80x)
+FigS12_cross_structure_docking.pdf            181.3     5.5  0.811      4.5      63  prints 4.5 pt < 5 pt floor; authored 181 mm vs 147 mm column (0.81x)
+FigS13_gb_model_comparison.pdf                178.6     5.5  0.824      4.5      57  prints 4.5 pt < 5 pt floor; authored 179 mm vs 147 mm column (0.82x)
+FigS14_gb_vs_pb.pdf                           178.6     5.5  0.824      4.5      57  prints 4.5 pt < 5 pt floor; authored 179 mm vs 147 mm column (0.82x)
+FigS15_5HTP_biotin_overlap_rmsd.pdf           182.9     9.1  0.804      7.3     216  authored 183 mm vs 147 mm column (0.80x)
+FigS16_survival_vs_expression.pdf             182.5     4.9  0.806      4.0      70  prints 4.0 pt < 5 pt floor; authored 182 mm vs 147 mm column (0.81x)
+FigS17_Na_ligand_RDF.pdf                      182.9     7.0  0.804      5.6      61  authored 183 mm vs 147 mm column (0.80x)
+FigS18_membrane_MD_stability.pdf              182.9     8.0  0.804      6.4     102  authored 183 mm vs 147 mm column (0.80x)
+FigS19_MMGBSA_binding.pdf                     146.2     7.0  1.006      7.0      82  ok
+FigS1_SMVT_survival_KM.pdf                    180.5     6.0  0.815      4.9      87  prints 4.9 pt < 5 pt floor; authored 180 mm vs 147 mm column (0.82x)
+FigS20_MMGBSA_decomposition.pdf               161.9     6.0  0.909      5.5      87  authored 162 mm vs 147 mm column (0.91x)
+FigS21_docking_vs_MMGBSA.pdf                  126.2     7.0  1.165      8.2     118  authored 126 mm vs 147 mm column (1.17x)
+FigS22_BISCF3_MD_stability.pdf                177.0     7.0  0.831      5.8     103  authored 177 mm vs 147 mm column (0.83x)
+FigS23_SLC5A6_celltype.pdf                    178.4     4.6  0.825      3.8      67  prints 3.8 pt < 5 pt floor; authored 178 mm vs 147 mm column (0.82x)
+FigS24_HPA_protein_layer.pdf                  168.0     5.5  0.876      4.8     125  prints 4.8 pt < 5 pt floor; authored 168 mm vs 147 mm column (0.88x)
+FigS25_SLC5A6_umap.pdf                        156.3     5.6  0.941      5.3      62  authored 156 mm vs 147 mm column (0.94x)
+FigS26_SLC5A6_spatial.pdf                     162.4     5.6  0.906      5.1      67  authored 162 mm vs 147 mm column (0.91x)
+FigS2_SMVT_survival_forest.pdf                177.7     4.9  0.828      4.1      79  prints 4.1 pt < 5 pt floor; authored 178 mm vs 147 mm column (0.83x)
+FigS3_SMVT_family_SAR.pdf                     179.3     7.0  0.821      5.7      72  authored 179 mm vs 147 mm column (0.82x)
+FigS4_SMVT_GO_enrichment.pdf                  178.3     5.6  0.825      4.6      94  prints 4.6 pt < 5 pt floor; authored 178 mm vs 147 mm column (0.83x)
+FigS5_SMVT_KEGG_Reactome.pdf                  179.2     5.6  0.821      4.6      79  prints 4.6 pt < 5 pt floor; authored 179 mm vs 147 mm column (0.82x)
+FigS6_per_residue_decomp.pdf                  182.8     5.5  0.805      4.4      67  prints 4.4 pt < 5 pt floor; authored 183 mm vs 147 mm column (0.80x)
+FigS7_hbond_occupancy.pdf                     182.7     5.0  0.805      4.0      65  prints 4.0 pt < 5 pt floor; authored 183 mm vs 147 mm column (0.81x)
+FigS8_contact_heatmap.pdf                     172.7     5.5  0.852      4.7      67  prints 4.7 pt < 5 pt floor; authored 173 mm vs 147 mm column (0.85x)
+FigS9_binding_modes.pdf                       182.9     8.0  0.804      6.4      86  authored 183 mm vs 147 mm column (0.80x)
+
+==========================================================================================
+printed type floor : 3.8 -> 8.2 pt   (2.17x spread)
+below the 5 pt floor when printed : 22/35
+below the 6 pt floor when printed : 30/35
+authored off the 147 mm column : 33/35
+

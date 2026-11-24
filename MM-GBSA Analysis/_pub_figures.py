@@ -6,9 +6,9 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from scipy.ndimage import gaussian_filter
 from math import pi
-plt.rcParams.update({'font.size': 10, 'axes.labelsize': 11, 'axes.titlesize': 12,
+plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7, 'axes.titlesize': 7.5,
                      'figure.dpi': 300, 'savefig.dpi': 300, 'font.family': 'sans-serif',
-                     'font.sans-serif': ['Arial']})
+                     'font.sans-serif': ['Arial'], 'pdf.fonttype': 42})
 
 ANALYSIS = r'D:\Researching\SMVT\MM-GBSA Analysis'
 SMVT_MD = r'D:\Researching\SMVT\SMVT-MD-Analysis'
@@ -35,9 +35,9 @@ SMILES = {c['id']: c['smiles'] for c in CMP['compounds']}
 # FIGURE 1: PC1×PC2 FEL — 2×4 grid (publication quality)
 # ================================================================
 KT = 0.596
-fig, axes = plt.subplots(2, 4, figsize=(20, 10), constrained_layout=True)
+fig, axes = plt.subplots(2, 4, figsize=(7.0, 3.5), constrained_layout=True)
 fig.suptitle('Free Energy Landscape (PC1 × PC2) — 100 ns MD Trajectories',
-             fontsize=14, fontweight='bold')
+             fontsize=8.5, fontweight='bold')
 
 for i, c in enumerate(COMPS):
     d = np.load(os.path.join(ANALYSIS, f'{c}_pca.npz'))
@@ -58,9 +58,9 @@ for i, c in enumerate(COMPS):
     ax.plot(pc1[-1], pc2[-1], 'D', color='red', ms=6, mew=0.5, label='End')
     ax.set_xlabel(f'PC1 ({ve[0]*100:.0f}%)')
     ax.set_ylabel(f'PC2 ({ve[1]*100:.0f}%)')
-    ax.set_title(LAB[c], fontsize=10)
+    ax.set_title(LAB[c], fontsize=6.5)
     if i == 0:
-        ax.legend(fontsize=7, loc='upper right')
+        ax.legend(fontsize=5, loc='upper right')
 
 plt.savefig(os.path.join(ANALYSIS, 'FIG_pc12_fel_pub.png'), dpi=300, bbox_inches='tight')
 plt.savefig(os.path.join(ANALYSIS, 'FIG_pc12_fel_pub.pdf'), dpi=300, bbox_inches='tight')
@@ -184,7 +184,7 @@ KEY = {"NAFTAZONE": "Most compact FEL",
        "RIBOFLAVIN": "Lowest RMSD",
        "HYDROMORPHONE": "Highest RMSD"}
 
-fig, axes = plt.subplots(2, 2, figsize=(14, 12))
+fig, axes = plt.subplots(2, 2, figsize=(7.27, 6.23))
 fig.suptitle('Dynamic Cross-Correlation (DCCM) — Domain-Blocked View',
              fontsize=14, fontweight='bold')
 for i, (c, note) in enumerate(KEY.items()):

@@ -8,21 +8,35 @@ apply_style() at the top of every figure script, then save with save_pub():
     ...
     save_pub(fig, "Fig1_SMVT_TCGA_pan_cancer")
 
-Target: npj Systems Biology and Applications (Nature Portfolio) — 89/127/183 mm
-widths, Arial/Helvetica, nothing below 5 pt, line art >=600 dpi, TIFF compressed,
-vector PDF with embedded TrueType text. Semantics (data, colours' meaning, chart
-types) are deliberately unchanged; this module only governs presentation.
+Target: npj Systems Biology and Applications (Nature Portfolio). Widths follow the
+*compiled* page, not the published-page marketing spec — see COLUMN. Arial/Helvetica,
+nothing below 5 pt as printed, line art >=600 dpi, TIFF compressed, vector PDF with
+embedded TrueType text. Semantics (data, colours' meaning, chart types) are deliberately
+unchanged; this module only governs presentation, and save_pub() enforces the floor so a
+figure cannot silently ship unreadable type.
 """
 import os
+import re
+
 import matplotlib
 import matplotlib.pyplot as plt
 
 MM = 1 / 25.4  # millimetre -> inch
 
-# Nature Portfolio content widths
+# Nature Portfolio content widths (published page)
 SINGLE = 89 * MM      # 89 mm
 ONE_HALF = 127 * MM   # 127 mm
 DOUBLE = 183 * MM     # 183 mm
+
+# What this manuscript actually prints. The sn-jnl build of npj SBA has a
+# 147.1 mm \\textwidth, measured off the compiled PDF (widest vector extent
+# 147.1 mm; widest prose line 146.6 mm). Every figure enters as
+# \\includegraphics[width=\\textwidth], so a figure authored wider than this is
+# scaled down and loses point size with it: authored at 183 mm, a 5.0 pt label
+# prints at 4.0 pt. Author at COLUMN and the placement scale is 1.0, so the
+# size you set is the size a reviewer reads.
+COLUMN_MM = 147.1
+COLUMN = COLUMN_MM * MM
 
 # Colorblind-safe semantic palette (Brewer-inspired, blue/red/green/neutral).
 # Meanings are fixed manuscript-wide; do not re-assign per figure.
@@ -75,8 +89,15 @@ def apply_style():
         "legend.frameon": False,
         "figure.dpi": 110,
         "savefig.dpi": 600,
-        "savefig.bbox": "tight",
-        "savefig.pad_inches": 0.02,
+        # NOT bbox_inches="tight": tight crops the canvas to the drawn content, so a
+        # figure requested at 147 mm comes out at ~118-140 mm depending on its labels.
+        # \\includegraphics then scales that arbitrary width up to \\textwidth, and the
+        # type inflates by the same unknown factor — that is where the measured 2.17x
+        # printed-size spread across this manuscript's figures came from. Fixed canvas +
+        # constrained_layout instead means authored pt == printed pt, exactly.
+        "savefig.bbox": None,
+        "figure.constrained_layout.use": True,
+        "savefig.pad_inches": 0.0,
         "svg.fonttype": "none",   # editable text in SVG
         "pdf.fonttype": 42,       # embedded TrueType text in PDF
         "hatch.linewidth": 0.5,
@@ -103,14 +124,76 @@ def add_panel_label(ax, label, x=-0.08, y=1.02, size=8):
             fontweight="bold", va="top", ha="right")
 
 
+def _pdf_page1(pdf_path):
+    """(width_mm, [(text, size_pt), ...]) of the first page, from the written file."""
+    import fitz  # pymupdf
+
+    doc = fitz.open(pdf_path)
+    page = doc[0]
+    w_mm = page.rect.width * 25.4 / 72
+    items = [(sp["text"].strip(), sp["size"])
+             for blk in page.get_text("dict")["blocks"]
+             for ln in blk.get("lines", []) for sp in ln.get("spans", [])
+             if sp["text"].strip()]
+    doc.close()
+    return w_mm, items
+
+
+def _pdf_text_items(pdf_path):
+    return _pdf_page1(pdf_path)[1]
+
+
+def rendered_floor(pdf_path, print_mm=COLUMN_MM):
+    """(min_printed_pt, authored_min_pt, authored_width_mm, worst_text) from the PDF.
+
+    Reads back what was actually written instead of trusting the in-memory figure:
+    bbox_inches='tight' changes the final width, and a stray annotate(..., fontsize=4)
+    is invisible in the source once someone has edited it three times.
+    """
+    w_mm, items = _pdf_page1(pdf_path)
+    scale = print_mm / w_mm if w_mm else 1.0
+    if not items:
+        return float("nan"), float("nan"), w_mm, ""
+    worst, mn_pt = min(items, key=lambda t: t[1])  # items are (text, size)
+    return mn_pt * scale, mn_pt, w_mm, worst
+
+
+
+def rendered_panels(pdf_path):
+    """Panel letters actually drawn on the page, as a sorted list.
+
+    A label is a lone letter or a letter the text extractor glued to its panel
+    title ("b Interaction Scores" arrives as one span). Half this manuscript's
+    figures described (a)/(b)/(c) in the legend with nothing marking them on the
+    page, which a reader cannot recover from the artwork.
+    """
+    spans = _pdf_text_items(pdf_path)
+    if not spans:
+        return []
+    body = max({s for _, s in spans}, key=lambda z: sum(1 for _, y in spans if y == z))
+    found = set()
+    for t, s in spans:
+        m = re.match(r"^([a-h])(?:\s|$)", t)
+        if m and s >= body and len(t) <= 42:
+            found.add(m.group(1))
+    return sorted(found)
+
+
 def save_pub(fig, stem, outdir=None, formats=("pdf", "svg", "png", "tiff"),
-             preview_dpi=300, line_art_dpi=600):
+             preview_dpi=300, line_art_dpi=600, floor=MIN_FONT,
+             target_mm=COLUMN_MM, width_tol=2.0, strict=True, panels=None):
     """Write the vector masters + raster required by Nature Portfolio venues.
 
     pdf  : vector, embedded TrueType (text stays editable/selectable)
     svg  : vector, live text
     png  : 300 dpi preview for the manuscript draft
     tiff : 600 dpi, LZW-compressed (line-art requirement)
+
+    After writing, the PDF is read back and judged on the *printed* numbers: a
+    figure authored wider than target_mm is scaled down by \\includegraphics and
+    loses type with it. Raises RuntimeError listing the offenders when anything
+    prints below `floor`; warns (never raises) when the authored width drifts from
+    the column, since an 89 mm single-column figure is legitimate.
     Returns the list of files written.
     """
     if outdir:
@@ -120,20 +203,78 @@ def save_pub(fig, stem, outdir=None, formats=("pdf", "svg", "png", "tiff"),
     for ext in formats:
         path = f"{stem}.{ext}"
         # pdf.fonttype / svg.fonttype come from rcParams (set by apply_style);
-        # savefig does not take rcParam keys as kwargs.
+        # savefig does not take rcParam keys as kwargs. No bbox_inches: the canvas
+        # IS the figure, at the width the document prints it.
         if ext == "tiff":
-            fig.savefig(path, dpi=line_art_dpi, bbox_inches="tight",
-                        pil_kwargs={"compression": "tiff_lzw"})
+            fig.savefig(path, dpi=line_art_dpi, pil_kwargs={"compression": "tiff_lzw"})
         elif ext == "svg":
-            fig.savefig(path, bbox_inches="tight")
+            fig.savefig(path)
         else:
-            fig.savefig(path, bbox_inches="tight",
-                        dpi=line_art_dpi if ext == "pdf" else preview_dpi)
+            fig.savefig(path, dpi=line_art_dpi if ext == "pdf" else preview_dpi)
         written.append(path)
+
+    pdf = f"{stem}.pdf"
+    if not os.path.exists(pdf) or target_mm is None:
+        return written
+    try:
+        printed, authored, w_mm, worst = rendered_floor(pdf, target_mm)
+    except ImportError:  # gate cannot run -> say so, loudly, never silently pass
+        print(f"[fig_style] WARNING {stem}: pymupdf not installed, printed-type floor NOT checked")
+        return written
+
+    problems = []
+    if printed == printed:  # not NaN
+        if printed < floor:
+            problems.append(
+                f"prints {printed:.1f} pt (< {floor:.0f} pt floor); worst string {worst!r} "
+                f"authored {authored:.1f} pt")
+        if abs(w_mm - target_mm) > width_tol:
+            problems.append(
+                f"canvas is {w_mm:.1f} mm wide, not the {target_mm:.1f} mm requested "
+                f"(figsize must be set from fig_style.COLUMN/ONE_HALF/SINGLE, and "
+                f"figure.constrained_layout must stay on — a stray bbox_inches='tight' "
+                f"or tight_layout() re-crops the page and re-introduces the scaling)")
+        svg = f"{stem}.svg"
+        if "svg" in formats and os.path.exists(svg):
+            # In a manual-axes figure (fig.add_axes, layout="none") an ax.text at
+            # transAxes or an ax.annotate can acquire a bbox-relative composite
+            # transform and land off-canvas: the SVG keeps it, the PDF and PNG drop
+            # it. Nothing else in the pipeline notices, and the figure ships with
+            # labels missing. Same text, two counts -> compare them.
+            n_pdf = len(_pdf_text_items(pdf))
+            n_svg = len(re.findall(r"<text", open(svg, encoding="utf8", errors="ignore").read()))
+            if n_svg and n_pdf < 0.8 * n_svg:
+                problems.append(
+                    f"PDF renders {n_pdf} text items but the SVG has {n_svg} — "
+                    f"{n_svg - n_pdf} labels are drawn off-canvas and silently dropped "
+                    f"from the raster/vector output (typical of transAxes text or "
+                    f"annotate in a layout='none' figure; use fig.text in figure "
+                    f"coordinates instead)")
+        if panels:
+            got = rendered_panels(pdf)
+            if panels == 1:
+                # A lone "a" reads as a panel missing its siblings, and the legend has
+                # nothing to attach it to. Single-plate figures carry no letter.
+                if got:
+                    problems.append(
+                        f"declared a single panel but the page carries labels {got}; "
+                        f"drop add_panel_label — a stray 'a' implies a 'b' that is not there")
+            else:
+                want = [chr(ord("a") + i) for i in range(panels)]
+                if got != want:
+                    problems.append(
+                        f"declared {panels} panels but the page shows labels {got or 'none'}; "
+                        f"every panel needs add_panel_label(ax, letter) — a legend that "
+                        f"enumerates (a)/(b) over unlabelled art is unreadable")
+    if problems and strict:
+        raise RuntimeError("save_pub refused " + os.path.basename(stem) + ": "
+                           + "; ".join(problems) + ".")
+    elif problems:
+        print(f"[fig_style] WARNING {stem}: " + "; ".join(problems))
     return written
 
 
-def check_text_floor(fig, floor=MIN_FONT, print_mm=183):
+def check_text_floor(fig, floor=MIN_FONT, print_mm=COLUMN_MM):
     """Return [(text, set_size, printed_size)] below the journal's 5 pt floor.
 
     A figure drawn wider than it will be printed shrinks its text by the same

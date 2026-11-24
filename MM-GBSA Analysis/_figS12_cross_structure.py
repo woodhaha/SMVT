@@ -4,9 +4,9 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
-plt.rcParams.update({'font.size': 10, 'axes.labelsize': 11, 'axes.titlesize': 12,
+plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'axes.titlesize': 8,
                      'figure.dpi': 300, 'savefig.dpi': 300, 'font.family': 'sans-serif',
-                     'font.sans-serif': ['Arial']})
+                     'font.sans-serif': ['Arial'], 'pdf.fonttype': 42})
 
 OUT = r'D:\Researching\SMVT\04_Manuscript\figures'
 COMPOUNDS = ['Biotin', 'Naftazone', 'Phenobarbital', 'Hydromorphone',
@@ -21,7 +21,7 @@ cryo_ranks = [4, 1, 2, 7, 6, 5, 8, 3]
 
 colors = ['#3498db','#e67e22','#f39c12','#9b59b6','#1abc9c','#e74c3c','#2ecc71','#95a5a6']
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6), constrained_layout=True)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.1), constrained_layout=True)
 
 # Panel a: Paired bar chart
 x = np.arange(len(COMPOUNDS))
@@ -31,18 +31,18 @@ bars2 = ax1.bar(x + w/2, cryo_scores, w, label='Cryo-EM (PDB: 26va)', color='#E8
 
 for bar in bars1:
     h = bar.get_height()
-    ax1.text(bar.get_x() + bar.get_width()/2, h + 0.1, f'{h:.1f}', ha='center', va='bottom', fontsize=7, fontweight='bold')
+    ax1.text(bar.get_x() + bar.get_width()/2, h + 0.1, f'{h:.1f}', ha='center', va='bottom', fontsize=5.5, fontweight='bold')
 for bar in bars2:
     h = bar.get_height()
-    ax1.text(bar.get_x() + bar.get_width()/2, h + 0.1, f'{h:.1f}', ha='center', va='bottom', fontsize=7, fontweight='bold')
+    ax1.text(bar.get_x() + bar.get_width()/2, h + 0.1, f'{h:.1f}', ha='center', va='bottom', fontsize=5.5, fontweight='bold')
 
 ax1.set_xticks(x)
-ax1.set_xticklabels(COMPOUNDS, rotation=30, ha='right', fontsize=8)
-ax1.set_ylabel('Vina Score (kcal/mol)', fontsize=11)
-ax1.set_title('Cross-Structure Docking Score Comparison', fontsize=12, fontweight='bold')
-ax1.legend(fontsize=8, framealpha=0.9)
+ax1.set_xticklabels(COMPOUNDS, rotation=30, ha='right', fontsize=5.5)
+ax1.set_ylabel('Vina Score (kcal/mol)', fontsize=7.5)
+ax1.set_title('Cross-Structure Docking Score Comparison', fontsize=8, fontweight='bold')
+ax1.legend(fontsize=6, framealpha=0.9)
 ax1.axhline(y=-6.76, color='gray', linestyle='--', alpha=0.5, linewidth=0.8)
-ax1.text(-0.3, -6.6, 'Biotin baseline (−6.76)', fontsize=7, color='gray', fontstyle='italic')
+ax1.text(-0.3, -6.6, 'Biotin baseline (−6.76)', fontsize=5.5, color='gray', fontstyle='italic')
 ax1.invert_yaxis()
 ax1.set_ylim(-9, -2)
 
@@ -51,10 +51,10 @@ ax_inset = ax1.inset_axes([0.55, 0.55, 0.4, 0.35])
 diffs = [c - a for a, c in zip(af2_scores, cryo_scores)]
 ax_inset.barh(range(len(COMPOUNDS)), diffs, color=colors, height=0.6)
 ax_inset.set_yticks(range(len(COMPOUNDS)))
-ax_inset.set_yticklabels([c.replace('\n', ' ') for c in COMPOUNDS], fontsize=6)
-ax_inset.set_xlabel('Δ Score (Cryo-EM − AF2)', fontsize=8)
+ax_inset.set_yticklabels([c.replace('\n', ' ') for c in COMPOUNDS], fontsize=5)
+ax_inset.set_xlabel('Δ Score (Cryo-EM − AF2)', fontsize=5.5)
 ax_inset.axvline(x=0, color='black', linewidth=0.5)
-ax_inset.tick_params(labelsize=7)
+ax_inset.tick_params(labelsize=5.5)
 
 # Panel b: Pocket residue comparison
 pocket_af2  = {'PHE79', 'PHE80', 'TYR84', 'GLU91', 'PHE98', 'LEU99', 'ASN132', 'ILE133',
@@ -87,21 +87,21 @@ c2 = Circle((6.7, 3), 1.8, facecolor='#E8834A', alpha=0.3, edgecolor='#E8834A', 
 ax2.add_patch(c1)
 ax2.add_patch(c2)
 
-ax2.text(3.3, 3, f'Shared\n{len(shared)} residues', ha='center', va='center', fontsize=10, fontweight='bold')
-ax2.text(0.8, 4.5, f'AF2-only\n{len(only_af2)}', ha='center', fontsize=8, color='#5D7DB3')
-ax2.text(9.2, 4.5, f'Cryo-EM-only\n{len(only_cryo)}', ha='center', fontsize=8, color='#E8834A')
+ax2.text(3.3, 3, f'Shared\n{len(shared)} residues', ha='center', va='center', fontsize=7, fontweight='bold')
+ax2.text(0.8, 4.5, f'AF2-only\n{len(only_af2)}', ha='center', fontsize=6, color='#5D7DB3')
+ax2.text(9.2, 4.5, f'Cryo-EM-only\n{len(only_cryo)}', ha='center', fontsize=6, color='#E8834A')
 
 # Metrics table
 ax2.text(5, 0.4, f'Precision: {precision:.0%}   Recall: {recall:.0%}   F1: {f1:.0%}',
-         ha='center', va='center', fontsize=10, fontweight='bold',
+         ha='center', va='center', fontsize=7, fontweight='bold',
          bbox=dict(boxstyle='round,pad=0.3', facecolor='lightyellow', edgecolor='gray'))
 
 # Shared residues text
 shared_str = ', '.join(sorted(shared))
 ax2.text(5, 5.6, f'Shared residues: {shared_str}', ha='center', va='top',
-         fontsize=6, fontstyle='italic', color='gray', wrap=True)
+         fontsize=5.5, fontstyle='italic', color='gray', wrap=True)
 
-ax2.set_title('Binding Pocket Residue Overlap', fontsize=12, fontweight='bold')
+ax2.set_title('Binding Pocket Residue Overlap', fontsize=8, fontweight='bold')
 
 fig.savefig(f'{OUT}/FigS12_cross_structure_docking.png', bbox_inches='tight', facecolor='white')
 fig.savefig(f'{OUT}/FigS12_cross_structure_docking.pdf', bbox_inches='tight', facecolor='white')

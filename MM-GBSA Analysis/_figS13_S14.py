@@ -22,9 +22,9 @@ apply_style()
 from scipy.stats import spearmanr
 
 warnings.filterwarnings("ignore")
-plt.rcParams.update({"font.size": 9, "axes.labelsize": 10, "axes.titlesize": 11,
+plt.rcParams.update({"font.size": 7, "axes.labelsize": 7, "axes.titlesize": 8,
                      "figure.dpi": 300, "savefig.dpi": 300, "font.family": "sans-serif",
-                     "font.sans-serif": ["Arial"]})
+                     "font.sans-serif": ["Arial"], "pdf.fonttype": 42})
 
 ANALYSIS = r"D:\Researching\SMVT\MM-GBSA Analysis"
 FIGURES = r"D:\Researching\SMVT\04_Manuscript\figures"
@@ -55,9 +55,9 @@ print(f"Loaded OBC1={len(obc1)} OBC2={len(obc2)} valid={len(valid)}")
 # ════════════════════════════════════════════════════════════════
 # FIGURE S13: GB Model Comparison — OBC1 vs OBC2 Grouped Bar
 # ════════════════════════════════════════════════════════════════
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.5))
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.83))
 fig.suptitle("GB Model Comparison: OBC1 vs OBC2 (SMVT-8 Compounds, 100ns MD)",
-             fontsize=12, fontweight="bold", y=0.98)
+             fontsize=8, fontweight="bold", y=0.98)
 
 # Panel A: Grouped bar chart
 ax = ax1
@@ -67,11 +67,11 @@ colors = [PALETTE[COMPS.index(c)] for c in valid]
 b1 = ax.bar(x - w/2, [obc1[c] for c in valid], w, color=colors, alpha=0.8, edgecolor="white", linewidth=0.5, label="GB(OBC1)")
 b2 = ax.bar(x + w/2, [obc2[c] for c in valid], w, color=colors, alpha=0.4, edgecolor="white", linewidth=0.5, hatch="///", label="GB(OBC2)")
 ax.set_xticks(x)
-ax.set_xticklabels([SHORT[c] for c in valid], fontsize=8, rotation=20)
+ax.set_xticklabels([SHORT[c] for c in valid], fontsize=5.5, rotation=20)
 ax.set_ylabel("ΔG (kcal/mol)")
-ax.set_title("a. Absolute binding free energies", fontsize=10, loc="left")
+ax.set_title("a. Absolute binding free energies", fontsize=7, loc="left")
 ax.axhline(y=0, color="#888", linewidth=0.5)
-ax.legend(fontsize=7, ncol=2)
+ax.legend(fontsize=5.5, ncol=2)
 ax.grid(axis="y", alpha=0.2)
 
 # Annotate bars
@@ -91,12 +91,12 @@ rho, pval = spearmanr(r_vals, s_vals)
 ax.scatter(r_vals, s_vals, s=120, color=[PALETTE[COMPS.index(c)] for c in valid],
            edgecolors="k", linewidths=0.5, zorder=5)
 for c in valid:
-    ax.annotate(SHORT[c], (obc1_rank[c], obc2_rank[c]), fontsize=8,
+    ax.annotate(SHORT[c], (obc1_rank[c], obc2_rank[c]), fontsize=5.5,
                 ha="center", va="bottom", xytext=(0, 5), textcoords="offset points")
 ax.plot([0, 9], [0, 9], "--", color="#888", linewidth=0.8, alpha=0.5)
 ax.set_xlabel("OBC1 Rank")
 ax.set_ylabel("OBC2 Rank")
-ax.set_title(f"b. Rank correlation (Spearman ρ={rho:.3f}, p={pval:.2e})", fontsize=10, loc="left")
+ax.set_title(f"b. Rank correlation (Spearman ρ={rho:.3f}, p={pval:.2e})", fontsize=7, loc="left")
 ax.set_xlim(0.5, 8.5)
 ax.set_ylim(0.5, 8.5)
 ax.set_xticks(range(1, 9))
@@ -123,9 +123,9 @@ for ext in [".png", ".pdf"]:
 # ════════════════════════════════════════════════════════════════
 # FIGURE S14: GB Cross-Validation — OBC1 vs OBC2 Correlation
 # ════════════════════════════════════════════════════════════════
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.5))
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.83))
 fig.suptitle("GB Model Cross-Validation: OBC1 vs OBC2",
-             fontsize=12, fontweight="bold", y=0.98)
+             fontsize=8, fontweight="bold", y=0.98)
 
 # Panel A: Scatter with regression
 ax = ax1
@@ -134,7 +134,7 @@ y_vals = np.array([obc2[c] for c in valid])
 for c in valid:
     ax.scatter(obc1[c], obc2[c], s=140, color=PALETTE[COMPS.index(c)],
                edgecolors="k", linewidths=0.5, zorder=5)
-    ax.annotate(SHORT[c], (obc1[c], obc2[c]), fontsize=8, ha="center",
+    ax.annotate(SHORT[c], (obc1[c], obc2[c]), fontsize=5.5, ha="center",
                 va="bottom", xytext=(0, 5), textcoords="offset points")
 
 z = np.polyfit(x_vals, y_vals, 1)
@@ -146,11 +146,11 @@ rho2, pval2 = spearmanr(x_vals, y_vals)
 
 ax.set_xlabel("GB(OBC1) ΔG (kcal/mol)")
 ax.set_ylabel("GB(OBC2) ΔG (kcal/mol)")
-ax.set_title(f"a. Correlation (R²={r2:.3f}, Spearman ρ={rho2:.3f})", fontsize=10, loc="left")
+ax.set_title(f"a. Correlation (R²={r2:.3f}, Spearman ρ={rho2:.3f})", fontsize=7, loc="left")
 ax.axhline(y=0, color="#bbb", linewidth=0.5)
 ax.axvline(x=0, color="#bbb", linewidth=0.5)
 ax.text(0.05, 0.95, f"y = {z[0]:.2f}x + {z[1]:.1f}", transform=ax.transAxes,
-        fontsize=8, va="top", ha="left", bbox=dict(boxstyle="round", fc="white", alpha=0.7))
+        fontsize=5.5, va="top", ha="left", bbox=dict(boxstyle="round", fc="white", alpha=0.7))
 ax.grid(alpha=0.2)
 
 # Panel B: Absolute difference (OBC2 - OBC1)
@@ -159,9 +159,9 @@ diffs = [obc2[c] - obc1[c] for c in valid]
 colors_b = [PALETTE[COMPS.index(c)] for c in valid]
 bars = ax.bar(range(len(valid)), diffs, color=colors_b, edgecolor="white", linewidth=0.6, width=0.6)
 ax.set_xticks(range(len(valid)))
-ax.set_xticklabels([SHORT[c] for c in valid], fontsize=8, rotation=20)
+ax.set_xticklabels([SHORT[c] for c in valid], fontsize=5.5, rotation=20)
 ax.set_ylabel("ΔG difference: OBC2 − OBC1 (kcal/mol)")
-ax.set_title(f"b. Model deviation (RMSD={np.std(diffs):.1f} kcal/mol)", fontsize=10, loc="left")
+ax.set_title(f"b. Model deviation (RMSD={np.std(diffs):.1f} kcal/mol)", fontsize=7, loc="left")
 ax.axhline(y=0, color="#888", linewidth=0.5)
 ax.grid(axis="y", alpha=0.2)
 

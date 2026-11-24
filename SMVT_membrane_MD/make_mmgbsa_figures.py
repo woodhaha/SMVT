@@ -14,7 +14,8 @@ sys.path.insert(0, r"D:\Researching\SMVT\03_Analysis")
 from fig_style import apply_style  # noqa: E402
 apply_style()
 plt.rcParams.update({"font.size": 9, "axes.labelsize": 10, "axes.titlesize": 11,
-                     "figure.dpi": 300, "savefig.dpi": 300})
+                     "figure.dpi": 300, "savefig.dpi": 300,
+                     "pdf.fonttype": 42})
 
 # --- flat palette matching the existing 8-compound MM-GBSA figures ---
 PAL = {"BIOTIN": "#3498db",      # blue  (matches existing)
@@ -49,9 +50,12 @@ def load(name, f):
     return np.loadtxt(os.path.join(BASE, name, "analysis", f), delimiter=",", skiprows=1)
 
 
-def save(fig, stem):
+def save(fig, stem, tiff=False):
     for ext, kw in [(".pdf", {}), (".svg", {}), (".png", {"dpi": 300})]:
         fig.savefig(os.path.join(FIGDIR, stem + ext), **kw)
+    if tiff:  # npj/印刷用 600 dpi 無損壓縮
+        fig.savefig(os.path.join(FIGDIR, stem + ".tif"), dpi=600,
+                    pil_kwargs={"compression": "tiff_lzw"})
 
 
 def fig_binding():
@@ -68,12 +72,12 @@ def fig_binding():
     ax.set_xlabel("MM-GBSA ΔG$_{bind}$ (kcal/mol)")
     ax.axvline(x=0, color="#888", linewidth=0.5)
     ax.grid(axis="x", alpha=0.2)
-    for bar, v in zip(bars, vals):
-        ax.text(v - 0.8, bar.get_y() + bar.get_height() / 2, f"{v:.1f}",
+    for bar, v, e in zip(bars, vals, errs):
+        ax.text(v - e - 1.5, bar.get_y() + bar.get_height() / 2, f"{v:.1f}",
                 ha="right", va="center", fontsize=8, fontweight="bold")
     ax.set_xlim(-72, 4)
     fig.tight_layout()
-    save(fig, "Fig_MMGBSA_binding")
+    save(fig, "FigS19_MMGBSA_binding")
     plt.close(fig)
 
 
@@ -107,7 +111,7 @@ def fig_decomposition():
         ax.text(bar.get_x() + bar.get_width() / 2, v + 4, f"+{v:.0f}", ha="center",
                 fontsize=6, color="#c0392b", fontweight="bold")
     fig.tight_layout()
-    save(fig, "Fig_MMGBSA_decomposition")
+    save(fig, "FigS20_MMGBSA_decomposition")
     plt.close(fig)
 
 
@@ -125,14 +129,14 @@ def fig_scatter():
     ax.axhline(y=0, color="#bbb", linewidth=0.5)
     ax.set_xlim(-9.3, -6.9)
     fig.tight_layout()
-    save(fig, "Fig_docking_vs_MMGBSA")
+    save(fig, "FigS21_docking_vs_MMGBSA")
     plt.close(fig)
 
 
 def fig_stability():
     """BISCF3 added to the 3-ligand MD stability panels (4-ligand overlay)."""
     ORDER4 = ["BIOTIN", "PHENOBARBITAL", "5HTP", "BISCF3"]
-    fig, axes = plt.subplots(2, 2, figsize=(9.0, 6.0))
+    fig, axes = plt.subplots(2, 2, figsize=(7.2, 4.9))
     panels = [("rmsd_ligand.csv", "Ligand RMSD (Å)", "a", None),
               ("rmsd_protein.csv", "Protein Cα RMSD (Å)", "b", None),
               ("membrane_thickness.csv", "Membrane thickness (Å)", "c", None),
@@ -151,14 +155,14 @@ def fig_stability():
     fig.legend(handles=handles, loc="upper center", ncol=4, frameon=False,
                fontsize=8, bbox_to_anchor=(0.5, 1.02))
     fig.tight_layout(rect=[0, 0, 1, 0.96])
-    save(fig, "Fig_BISCF3_MD_stability")
+    save(fig, "FigS22_BISCF3_MD_stability", tiff=True)
     plt.close(fig)
 
 
 def fig_summary():
     """2x2 combined summary (a: ranking, b: decomposition, c: Vina vs MM-GBSA,
     d: ligand stability), matching FIG_comprehensive_summary layout."""
-    fig, axes = plt.subplots(2, 2, figsize=(11, 8.5))
+    fig, axes = plt.subplots(2, 2, figsize=(7.2, 6.0))
     fig.suptitle("SMVT membrane MD — MM-GBSA & docking summary (4 ligands)",
                  fontsize=13, fontweight="bold", y=0.99)
 
@@ -176,8 +180,8 @@ def fig_summary():
     ax.set_title("a. Binding free energy", loc="left", fontsize=10, fontweight="bold")
     ax.axvline(x=0, color="#888", lw=0.5)
     ax.grid(axis="x", alpha=0.2)
-    for bar, v in zip(bars, vals):
-        ax.text(v - 0.6, bar.get_y() + bar.get_height() / 2, f"{v:.1f}",
+    for bar, v, e in zip(bars, vals, errs):
+        ax.text(v - e - 1.5, bar.get_y() + bar.get_height() / 2, f"{v:.1f}",
                 ha="right", va="center", fontsize=7, fontweight="bold")
     ax.set_xlim(-72, 4)
 
@@ -227,10 +231,11 @@ def fig_summary():
     ax.set_ylim(0, None)
     ax.grid(alpha=0.2)
     handles = [plt.Line2D([], [], color=PAL[n], lw=1.6, label=LBL[n]) for n in ORDER]
-    ax.legend(handles=handles, fontsize=6.5, loc="upper right")
+    ax.legend(handles=handles, fontsize=6.5, loc="upper right", frameon=True,
+              framealpha=0.9, edgecolor="none", borderpad=0.3)
 
     fig.tight_layout(rect=[0, 0, 1, 0.96])
-    save(fig, "Fig_summary_MMGBSA")
+    save(fig, "Fig_summary_MMGBSA", tiff=True)
     plt.close(fig)
 
 

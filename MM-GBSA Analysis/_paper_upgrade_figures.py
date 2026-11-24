@@ -5,7 +5,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
-plt.rcParams.update({'font.size': 10, 'figure.dpi': 200})
+plt.rcParams.update({'font.size': 7, 'figure.dpi': 200, 'pdf.fonttype': 42})
 
 ANALYSIS = r'D:\Researching\SMVT\MM-GBSA Analysis'
 COMPS = ['BIOTIN','HYDROMORPHONE','GABAPENTIN_ENACARBIL','NAFTAZONE',
@@ -23,9 +23,9 @@ with open(os.path.join(ANALYSIS, 'md_master_metrics.json')) as f:
 with open(os.path.join(ANALYSIS, 'per_residue_decomp.json')) as f:
     DECOMP = json.load(f)
 
-fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1))
 fig.suptitle('Per-Residue Energy Decomposition — Top Binding Pocket Hotspots',
-             fontsize=13, fontweight='bold', y=1.02)
+             fontsize=8, fontweight='bold', y=1.02)
 
 for idx, c in enumerate(['BIOTIN', 'ESKETAMINE']):
     ax = axes[idx]
@@ -42,10 +42,10 @@ for idx, c in enumerate(['BIOTIN', 'ESKETAMINE']):
     ax.bar(x + w, totals, w, label='Total', color='#2c3e50', alpha=0.85)
 
     ax.set_xticks(x)
-    ax.set_xticklabels(names, fontsize=8)
+    ax.set_xticklabels(names, fontsize=5.5)
     ax.set_ylabel('Energy (kJ/mol)')
-    ax.set_title(f'{c} ({"REF" if c=="BIOTIN" else "Test compound"})', fontsize=11)
-    ax.legend(fontsize=7)
+    ax.set_title(f'{c} ({"REF" if c=="BIOTIN" else "Test compound"})', fontsize=7)
+    ax.legend(fontsize=5.5)
     ax.axhline(y=0, color='#888', linewidth=0.5)
     ax.grid(axis='y', alpha=0.2)
 
@@ -58,9 +58,9 @@ print('1. FIG_per_residue_decomp.png + .pdf done')
 # ================================================================
 # FIGURE 2: H-bond Occupancy Comparison (all 8 compounds)
 # ================================================================
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.0))
 fig.suptitle('Hydrogen Bond Analysis — 100ns MD Trajectories',
-             fontsize=13, fontweight='bold', y=1.02)
+             fontsize=8, fontweight='bold', y=1.02)
 
 x = np.arange(len(COMPS))
 occ = [METRICS[c]['hbond_occupancy_pct'] for c in COMPS]
@@ -68,28 +68,28 @@ cnt = [METRICS[c]['hbond_mean_count'] for c in COMPS]
 
 bars1 = ax1.bar(x, occ, color=PALETTE, edgecolor='white', linewidth=0.5)
 ax1.set_xticks(x)
-ax1.set_xticklabels([SHORT[c] for c in COMPS], fontsize=9)
+ax1.set_xticklabels([SHORT[c] for c in COMPS], fontsize=6)
 ax1.set_ylabel('H-bond Occupancy (%)')
 ax1.set_title('Occupancy (fraction of frames with contacts)')
 ax1.grid(axis='y', alpha=0.2)
 for bar, v in zip(bars1, occ):
     ax1.text(bar.get_x()+bar.get_width()/2, bar.get_height()+0.5,
-             f'{v:.0f}%', ha='center', va='bottom', fontsize=8)
+             f'{v:.0f}%', ha='center', va='bottom', fontsize=5.5)
 
 bars2 = ax2.bar(x, cnt, color=PALETTE, edgecolor='white', linewidth=0.5)
 ax2.set_xticks(x)
-ax2.set_xticklabels([SHORT[c] for c in COMPS], fontsize=9)
+ax2.set_xticklabels([SHORT[c] for c in COMPS], fontsize=6)
 ax2.set_ylabel('Mean H-bond Count')
 ax2.set_title('Average number of concurrent H-bonds')
 ax2.grid(axis='y', alpha=0.2)
 for bar, v in zip(bars2, cnt):
     ax2.text(bar.get_x()+bar.get_width()/2, bar.get_height()+0.1,
-             f'{v:.1f}', ha='center', va='bottom', fontsize=8)
+             f'{v:.1f}', ha='center', va='bottom', fontsize=5.5)
 
 # Color bar legend
 from matplotlib.patches import Patch
 legend_elements = [Patch(facecolor=PALETTE[i], label=f'{COMPS[i]}') for i in range(len(COMPS))]
-ax2.legend(handles=legend_elements, fontsize=6, loc='upper left', ncol=2)
+ax2.legend(handles=legend_elements, fontsize=5, loc='upper left', ncol=2)
 
 plt.tight_layout()
 plt.savefig(os.path.join(ANALYSIS, 'FIG_hbond_occupancy.png'), dpi=200, bbox_inches='tight')
@@ -130,15 +130,15 @@ dist_mat = dist_mat[:, keep]
 hbond_mat = hbond_mat[:, keep]
 labels = [all_res[i] for i in range(n_res) if keep[i]]
 
-fig, ax = plt.subplots(figsize=(14, 6))
+fig, ax = plt.subplots(figsize=(7.2, 3.1))
 cmap = plt.cm.YlOrRd_r
 cmap.set_bad('#f0f0f0')
 im = ax.imshow(dist_mat, cmap=cmap, aspect='auto', vmin=1.5, vmax=6.0)
 
 ax.set_xticks(range(len(labels)))
-ax.set_xticklabels(labels, fontsize=7, rotation=45, ha='right')
+ax.set_xticklabels(labels, fontsize=5.5, rotation=45, ha='right')
 ax.set_yticks(range(n_comp))
-ax.set_yticklabels(COMPS, fontsize=8)
+ax.set_yticklabels(COMPS, fontsize=6)
 
 # Overlay H-bond markers
 for ci in range(n_comp):
@@ -146,7 +146,7 @@ for ci in range(n_comp):
         if hbond_mat[ci, ri]:
             ax.plot(ri, ci, '*', color='gold', markersize=8, markeredgecolor='#333', markeredgewidth=0.3)
 
-ax.set_title('Ligand-Protein Contact Distances (Å) — ★ = H-bond', fontsize=11, fontweight='bold')
+ax.set_title('Ligand-Protein Contact Distances (Å) — ★ = H-bond', fontsize=7.5, fontweight='bold')
 fig.colorbar(im, ax=ax, shrink=0.8, label='Distance (Å)')
 
 plt.tight_layout()
