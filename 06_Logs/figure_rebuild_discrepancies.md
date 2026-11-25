@@ -388,3 +388,33 @@ numbers are in-cell annotations; Fig 2's is the UMAP with direct labels on it. T
 distinction - text annotating an image versus an image intruding on text - is semantic,
 not geometric, so the script reports candidates and exits 0, and the human pass decides.
 That is a better outcome than a gate that either cries wolf or passes a broken figure.
+
+## Open methodological item: how many tests does the survival FDR correction cover?
+
+Raised while settling D's note that FigS1's recomputed BH q sit slightly below Table 2's
+column. Measured, not argued:
+
+| file | rows | has a `q` column |
+|---|---|---|
+| `03_Analysis/outputs/pancan_survival.csv` | 33 | no |
+| `03_Analysis/outputs/pancan_survival_corrected.csv` | 30 | yes |
+| `03_Analysis/outputs/pancan_survival_medsplit.csv` | 30 | - |
+
+- The corrected file drops **CESC, LAML, READ** and adds `q`. No script documents the
+  exclusion criterion; the four scripts that touch the corrected file only read it.
+- All six cancer types reported in Table 2 are present in both files with identical `n`.
+- Recomputing BH from the 30-row p-vector gives, for ACC, q = 1.88e-2 at m=30 and
+  2.06e-2 at m=33; the csv's own q is 2.02e-2 and the printed table says 2.20e-2. So the
+  csv's q was evidently produced over 33 tests despite the file holding 30 rows, and the
+  printed column matches neither m exactly (it sits ~7% above the m=33 recomputation).
+
+Consequence: **the denominator of the multiple-testing correction is not reproducible
+from the deposited artefacts**, which is a legitimate reviewer question, and the three
+dropped types all had P > 0.05 (0.053, 0.167, 0.239) so their removal cannot have changed
+which types are significant - only the q values.
+
+Deliberate non-action: the manuscript's "33 cancer types" is not being edited. It matches
+the full run, and picking 30 to make the csv agree would be choosing a number to fit a
+file rather than stating what was done. This needs an author decision: either re-derive
+the correction over a documented set and regenerate Table 2 and FigS1, or state in
+Methods the exact test count and why three types were excluded.
