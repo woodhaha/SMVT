@@ -26,6 +26,7 @@ No panel reads the unsourced MMGBSA / MMGBSA_ERR / DOCK dicts any more.
 Runtime: pythoncore-3.14-64. fig_style only; 147.1 mm canvas; constrained_layout;
 Unicode super/subscripts (no mathtext). No tight_layout / bbox_inches='tight'.
 """
+import io
 import os
 import shutil
 import sys
@@ -151,7 +152,7 @@ def panel_b(ax):
 
 def panel_c(fig, spec):
     """Na+-substrate g(r) over functional-Na+ protein n(r); sourced, the heart."""
-    sub = spec.subgridspec(2, 1, height_ratios=[1, 1], hspace=0.30)
+    sub = spec.subgridspec(2, 1, height_ratios=[1, 1], hspace=0.22)
     axg = fig.add_subplot(sub[0])
     axn = fig.add_subplot(sub[1])
     mins = {}
@@ -195,7 +196,7 @@ def panel_c(fig, spec):
 
 def panel_d(fig, spec):
     """Membrane stability: ligand RMSD + bilayer thickness, 3 ligands, 100 ns."""
-    sub = spec.subgridspec(2, 1, height_ratios=[1, 1], hspace=0.30)
+    sub = spec.subgridspec(2, 1, height_ratios=[1, 1], hspace=0.22)
     axr = fig.add_subplot(sub[0])
     axt = fig.add_subplot(sub[1])
     drifts = []
@@ -209,8 +210,9 @@ def panel_d(fig, spec):
     axr.set_xlim(0, 100)
     axr.set_ylim(0, 1.6)
     axr.set_ylabel("ligand RMSD (Å)", fontsize=6.5)
-    axr.legend(fontsize=5.6, loc="upper right", frameon=False, handlelength=1.4)
-    axr.text(2, 1.42, f"drift {min(drifts):.1f}–{max(drifts):.1f} Å", fontsize=5.6,
+    dlo = np.floor(min(drifts) * 10) / 10
+    dhi = np.ceil(max(drifts) * 10) / 10
+    axr.text(2, 1.45, f"drift {dlo:.1f}–{dhi:.1f} Å", fontsize=5.6,
              color="#555555", va="top")
     axr.tick_params(labelbottom=False)
     style_axis(axr)
@@ -218,7 +220,10 @@ def panel_d(fig, spec):
     axt.set_ylim(35, 45)
     axt.set_ylabel("bilayer thickness (Å)", fontsize=6.5)
     axt.set_xlabel("time (ns)", fontsize=7)
-    axt.text(2, 44, "stable ~40 Å", fontsize=5.6, color="#555555", va="top")
+    axt.text(2, 44.3, "stable ~40 Å", fontsize=5.6, color="#555555", va="top")
+    # legend in the thickness panel's empty upper band (RMSD panel is data-dense)
+    axt.legend(fontsize=5.6, loc="upper right", frameon=False, handlelength=1.4,
+               bbox_to_anchor=(1.0, 1.02))
     style_axis(axt)
     plabel(axr, "d", x=-0.26, y=1.06)
 

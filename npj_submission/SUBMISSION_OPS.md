@@ -10,13 +10,13 @@ browser-automation `upload_file` cannot read anything under `D:\Researching`):
 | Artifact | What SNAPP wants it for |
 |---|---|
 | `manuscript_source.zip` | revised/original manuscript — tex + `references.bib` + `npj_manuscript.bbl` + `sn-jnl.cls` + `figures/*.pdf`. The `.bbl` and the class file must be inside: the server compiles LaTeX but does not run BibTeX |
-| `main_figures/Fig1..9.tiff` | the figure field — accepts only `.jpeg/.tiff/.eps`, **not PDF**. All nine are 600 dpi LZW |
+| `main_figures/*.tiff` | the figure field — accepts only `.jpeg/.tiff/.eps`, **not PDF**. Eight main figures (Fig1–Fig8), each 600 dpi LZW; the list is derived from the tex, not hardcoded |
 | `cover_letter.txt` | the cover-letter field (plain text; pandoc-to-PDF trips on LaTeX math, and markdown `#`/`**` markers would reach the editor) |
 | `MANIFEST.txt` | sizes + MD5 of every staged file — verify the upload against this instead of eyeballing the review page |
 
 ## Upload order and known traps
 
-1. **Files** → manuscript zip, then the nine TIFFs **serially**. Parallel
+1. **Files** → manuscript zip, then the eight main-figure TIFFs **serially**. Parallel
    `upload_file` calls against the same button silently drop files (an earlier
    submission showed "9 FILES ADDED" where 12 were sent). Check the count on the
    Review page before continuing.
