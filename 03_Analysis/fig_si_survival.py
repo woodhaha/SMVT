@@ -107,12 +107,14 @@ fax.set_xticks([1, 2, 5, 10])
 fmt = matplotlib.ticker.ScalarFormatter()
 fmt.set_scientific(False)
 fax.xaxis.set_major_formatter(fmt)
-fax.set_xlabel("Cox HR, 95% CI (log)")
+# was "Cox HR, 95% CI (log)" — centered under the axis it reached x=147.3 mm
+# on the 147.1 mm canvas; the last glyph clipped in print (audit: outside-canvas text).
+fax.set_xlabel("HR (95% CI, log)")
 fax.set_title("HR > 1 = worse OS", fontsize=7)
 fax.grid(axis="x", alpha=0.2)
 add_panel_label(fax, "b", x=-0.12)
 
-files = save_pub(fig, "S1_SMVT_survival", outdir=str(OUT_FIGS), panels=2)
+files = save_pub(fig, "FigS1_SMVT_survival", outdir=str(OUT_FIGS), panels=2)
 conn.close()
 for f in files:
     if f.endswith(".pdf"):

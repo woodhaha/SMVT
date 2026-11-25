@@ -55,7 +55,7 @@ for pi, (ax, (f, ylab, letter, kind)) in enumerate(zip(axes.flat, PANELS)):
     ax.set_xlim(left=0, right=xmax)
     add_panel_label(ax, letter, x=-0.11)
 
-files = save_pub(fig, "S15_SMVT_membrane_MD_stability", outdir=OUT_FIGS, panels=4)
+files = save_pub(fig, "FigS15_SMVT_membrane_MD_stability", outdir=OUT_FIGS, panels=4)
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)

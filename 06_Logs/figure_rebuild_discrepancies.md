@@ -225,6 +225,58 @@ pages are reported as per-page notes that cannot redefine it, and the audit gain
 check that actually matters: **text spans outside their own canvas** (3 masters flagged:
 live S1, plus the superseded FigS18 and old Fig2_mechanism).
 
+## MAJOR: the AF2 ΔG values the manuscript quotes are largely from zero-charge PDBQTs
+
+Found while resolving C/D's "is naftazone or hydromorphone #1 in AF2" conflict. I
+re-docked five compounds locally with correct partial charges
+(`03_Analysis/redock_correct_charge.py`; meeko 0.8.0 + Vina 1.2.7, receptor
+`03_Analysis/docking/SMVT_receptor.pdbqt` (AF2), center (−2.5, 1.0, −1.0), box 22³,
+exhaustiveness 16, num_modes 5, --cpu 1):
+
+| compound | this run (correct charges) | archive correct-charge (`docking_final/results.csv`) | archive zero-charge (what the paper quotes) |
+|---|---|---|---|
+| FUROSEMIDE | **−7.145** | −7.131 (**Δ 0.01**) | −8.36 (Table 8, Results) |
+| PHENOBARBITAL | −7.994 | −8.171 (Δ 0.18) | −8.30 (Table 2 rank 2, Table 8) |
+| NAFTAZONE | −7.660 | −7.274 (Δ 0.39) | −8.34 (Results, Table 8, Fig. 5) |
+| BIOTIN | −6.435 | −6.816 (Δ 0.38) | −6.76 (Results, Table 8) |
+| HYDROMORPHONE | **−8.937** | absent from the corrected run | −8.58 (Results "highest-scoring compound", Table 8) |
+
+Furosemide reproducing the archive to 0.01 is the control that makes the rest
+meaningful: the pipeline is faithful, so the gaps to the quoted values are real.
+
+Consequences, none of them cosmetic:
+
+1. **Furosemide is inflated by 1.2 kcal/mol.** The documented bug
+   (`dock_leftover_fda.py`, R5-FDA round, `obabel --gen3d` with no `--partialcharge`,
+   all charges +0.000) over-rewards exactly sulfonamide/carboxylate chemistry. At the
+   correct −7.14 it is still a hit but not a top hit, and Table 8's "Sulfonamide hit
+   −8.36" is wrong.
+2. **Hydromorphone is NOT inflated** — it gets *stronger* (−8.94 vs −8.58). The
+   headline "highest-scoring compound, hydromorphone" survives the charge fix, and it
+   is unambiguously #1 in AF2. That resolves the C/D conflict: the cross-structure
+   re-dock that put naftazone first is a different run (its biotin is −6.385), so both
+   statements are context-correct, but the manuscript never says which run each number
+   comes from.
+3. **The paper quotes two protocols side by side without disclosing it.** Table 6
+   (expanded library, phenobarbital −8.17) is correct-charge; Table 2 and Table 8
+   (phenobarbital −8.30) are zero-charge. C logged the three phenobarbital values as
+   "legitimate contexts, each labelled" — but the labels distinguish receptor
+   conformation, **not charge preparation**, which is the variable that actually moves
+   the number.
+4. Whether the R4 `chembl_ml_screen` rows are also zero-charge is unresolved; naftazone
+   and phenobarbital sit 0.3–0.7 above their correct-charge values, which is the
+   direction the bug predicts but also within run-to-run noise. Needs the prep command
+   from that round's script.
+
+What this does **not** change: the barbiturate scaffold enrichment (11 of 12 still
+below −7.0 with correct charges on the two tested), the carboxyl-recognition argument,
+or any MD/MM-GBSA conclusion.
+
+Decision needed from the author, not from me: re-derive the AF2 table from the
+correct-charge run and renumber the hit ranks, or keep the archived numbers and state
+explicitly in Methods which round used which charge model. Silently swapping one set
+for the other would move several sentences.
+
 ## Style-pipeline traps found while rebuilding (now enforced by save_pub)
 
 - Mathtext sub/superscripts render at ~0.7x the requested size, so a 6 pt label

@@ -122,7 +122,7 @@ axb.set_title("In-bar number = rank on that receptor; hatched blue = AF2 model, 
 axb.grid(axis="x", alpha=0.2)
 add_panel_label(axb, "b", x=-0.10)
 
-files = save_pub(fig, "S10_SMVT_cross_structure_docking", outdir=OUT_FIGS, panels=2)
+files = save_pub(fig, "FigS10_SMVT_cross_structure_docking", outdir=OUT_FIGS, panels=2)
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)

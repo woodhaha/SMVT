@@ -86,7 +86,7 @@ axc.set_title("MS detection floor: SLC5A6 never quantified while axis enzymes ar
               fontsize=7)
 add_panel_label(axc, "b", x=-0.16)
 
-files = save_pub(fig, "S14_SMVT_HPA_detection_floor", outdir=OUT_FIGS, panels=2)
+files = save_pub(fig, "FigS14_SMVT_HPA_detection_floor", outdir=OUT_FIGS, panels=2)
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)

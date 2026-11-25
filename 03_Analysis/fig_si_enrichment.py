@@ -62,7 +62,7 @@ axes[0].text(0.99, 0.02, "Network seeded from SLC5A6: functional coherence, "
              style="italic", color="#444",
              bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.85))
 
-files = save_pub(fig, "S3_SMVT_enrichment", outdir=OUT_FIGS, panels=3)
+files = save_pub(fig, "FigS3_SMVT_enrichment", outdir=OUT_FIGS, panels=3)
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)

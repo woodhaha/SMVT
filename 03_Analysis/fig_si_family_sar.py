@@ -50,7 +50,7 @@ ax.legend(handles=[
 ax.grid(axis="y", alpha=0.2)
 ax.tick_params(axis="x", labelsize=6)
 
-files = save_pub(fig, "S2_SMVT_family_SAR", outdir=OUT_FIGS, panels=1)  # single plate: no letter
+files = save_pub(fig, "FigS2_SMVT_family_SAR", outdir=OUT_FIGS, panels=1)  # single plate: no letter
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)

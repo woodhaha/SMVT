@@ -80,7 +80,7 @@ ax2.set_title(f"Mann–Whitney P={pmwu:.3f}", fontsize=7)
 ax2.grid(axis="y", alpha=0.2)
 add_panel_label(ax2, "b", x=-0.14)
 
-files = save_pub(fig, "S13_SMVT_survival_vs_expression", outdir=OUT_FIGS, panels=2)
+files = save_pub(fig, "FigS13_SMVT_survival_vs_expression", outdir=OUT_FIGS, panels=2)
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)

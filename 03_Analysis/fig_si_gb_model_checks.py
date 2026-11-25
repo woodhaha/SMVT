@@ -76,7 +76,7 @@ ax2.text(0.03, 0.97, "GB robustness check only (no MM-PBSA).\n"
          transform=ax2.transAxes, fontsize=5.8, va="top", color="#444",
          bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#bbb", lw=0.4))
 
-files = save_pub(fig, "S11_SMVT_mmgbsa_method_checks", outdir=OUT_FIGS, panels=2)
+files = save_pub(fig, "FigS11_SMVT_mmgbsa_method_checks", outdir=OUT_FIGS, panels=2)
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)

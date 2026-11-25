@@ -69,7 +69,7 @@ for ax, c in zip(axes, ["BIOTIN", "ESKETAMINE"]):
     ax.grid(axis="y", alpha=0.2)
     ax.legend(fontsize=5.5, loc="lower left", ncol=2)
     add_panel_label(ax, "ab"[["BIOTIN", "ESKETAMINE"].index(c)], x=-0.10)
-ship(fig, "S4_SMVT_per_residue_decomp", 2)
+ship(fig, "FigS4_SMVT_per_residue_decomp", 2)
 
 # ─────────────────────────────── S5 ────────────────────────────────
 MET = json.load(open(ANALYSIS / "md_master_metrics.json"))
@@ -95,7 +95,7 @@ ax1.legend(handles=[plt.Rectangle((0, 0), 1, 1, fc=PALETTE["blue"], hatch="xx"),
            labels=["Biotin (substrate)", "Screened compounds"], fontsize=5.5, loc="upper right")
 add_panel_label(ax1, "a", x=-0.10)
 add_panel_label(ax2, "b", x=-0.03)
-ship(fig, "S5_SMVT_hbond_occupancy", 2)
+ship(fig, "FigS5_SMVT_hbond_occupancy", 2)
 
 # ─────────────────────────────── S6 ────────────────────────────────
 CONTACTS = json.load(open(ANALYSIS / "pocket_contacts.json"))
@@ -129,7 +129,7 @@ ax.set_yticklabels([SHORT[c] for c in COMPS], fontsize=6)
 ax.set_xlabel("Pocket residue")
 ax.set_title("Minimum ligand–residue distance (Å) over 100 ns; ★ = hydrogen bond", fontsize=7)
 fig.colorbar(im, ax=ax, shrink=0.75, label="Distance (Å)")
-ship(fig, "S6_SMVT_contact_heatmap", 1)  # single plate: no panel letter
+ship(fig, "FigS6_SMVT_contact_heatmap", 1)  # single plate: no panel letter
 
 # ─────────────────────────────── S7 ────────────────────────────────
 def ligand_atoms(name):
@@ -172,7 +172,7 @@ for ax, (name, color) in zip(axes, [("BIOTIN", PALETTE["blue"]),
 axes[1].set_ylabel(None)
 add_panel_label(axes[0], "a", x=-0.20)
 add_panel_label(axes[1], "b", x=-0.13)
-ship(fig, "S7_SMVT_binding_modes", 2)
+ship(fig, "FigS7_SMVT_binding_modes", 2)
 
 # ─────────────────────────────── S8 ────────────────────────────────
 KT = 0.596
@@ -202,7 +202,7 @@ for i, c in enumerate(COMPS):
     if i == 0:
         ax.legend(fontsize=5.5, loc="upper right")
 fig.colorbar(sm, ax=axes, shrink=0.85, label="Free energy (kcal/mol)", pad=0.012)
-ship(fig, "S8_SMVT_pc12_fel", 1)  # single plate: no panel letter
+ship(fig, "FigS8_SMVT_pc12_fel", 1)  # single plate: no panel letter
 
 # ─────────────────────────────── S9 ────────────────────────────────
 KEY = ["NAFTAZONE", "ESKETAMINE", "RIBOFLAVIN", "HYDROMORPHONE"]
@@ -219,4 +219,4 @@ for ax, c in zip(axes.flat, KEY):
     ax.set_ylabel("Residue block (×50 aa)", fontsize=6.5)
     ax.set_title(c.title(), fontsize=7)
 fig.colorbar(im, ax=axes, shrink=0.8, label="Pearson correlation", pad=0.02)
-ship(fig, "S9_SMVT_dccm", 1)  # single plate: no panel letter
+ship(fig, "FigS9_SMVT_dccm", 1)  # single plate: no panel letter

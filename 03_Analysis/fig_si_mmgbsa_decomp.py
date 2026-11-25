@@ -57,7 +57,7 @@ ax.set_ylim(min(clj) - 20, max(gb) * 1.15)
 ax.legend(fontsize=6, loc="upper right", ncol=1)
 ax.grid(axis="y", alpha=0.2)
 
-files = save_pub(fig, "S16_SMVT_MMGGBSA_decomposition", outdir=OUT_FIGS, panels=1)
+files = save_pub(fig, "FigS16_SMVT_MMGGBSA_decomposition", outdir=OUT_FIGS, panels=1)
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)
