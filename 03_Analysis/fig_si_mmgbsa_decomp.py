@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+"""FigS16 — membrane MM-GBSA energy decomposition.
+
+RETIRED 2026-11-26 by the orchestrator: the figure is withdrawn — its
+decomposition terms have no source artefact on this machine (the values existed
+only as constants in SMVT_membrane_MD/make_mmgbsa_figures.py), and the tex no
+longer references it. The supplement is FigS1-FigS15. Kept for reference only,
+this script must not write figures; do not resurrect the file via a fig_si_*.py
+glob.
+"""
+import sys
+sys.exit("fig_si_mmgbsa_decomp.py is retired: FigS16 withdrawn (no source "
+         "artefact for the membrane MM-GBSA decomposition terms; SI is FigS1-15).")
 """S16_SMVT_MMGGBSA_decomposition — old FigS20, membrane MM-GBSA split terms.
 
 Provenance: these are the ONLY numbers in the repo for the membrane-embedded

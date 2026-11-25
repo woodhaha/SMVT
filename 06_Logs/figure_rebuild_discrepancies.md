@@ -524,3 +524,28 @@ numbers. Fig1, Fig8, FigS5 and FigS14 clean; Fig7 fixed and re-verified.
 
 Acceptance criterion for all of them: `audit_text_overlaps.py` reports 0 colliding pairs,
 and no annotation or legend bbox intersects a data artist - measured, not eyeballed.
+
+## Cleanup hazard the SI lane flagged, and it is correct
+
+Legacy and new supplementary masters share the `FigS<n>_` prefix by design
+(`FigS16_survival_vs_expression.pdf` is a superseded legacy file,
+`FigS16_SMVT_MMGGBSA_decomposition.pdf` is a new-but-withdrawn one). Any cleanup that
+globs `FigS16_*` or `FigS<n>_*` therefore cannot tell "remove the old" from "remove the
+new", and it has already eaten a same-prefix new file once.
+
+Rule adopted: removals match **full old filenames**, never a numbered prefix glob. The
+FigS16 withdrawal was carried out that way and the legacy `FigS16_survival_vs_expression.*`
+set is confirmed intact.
+
+## FigS16 disposition, settled
+
+The producer `fig_si_mmgbsa_decomp.py` is retired behind a `sys.exit` guard with the
+reason inline, so a glob over `fig_si_*.py` cannot resurrect it. The four leftover
+artefacts (written before the guard landed) were removed by exact name from both figure
+directories. The tex references it zero times and the supplement is FigS1-FigS15.
+
+One correction to my own report: I first told the SI lane the file had been deleted by
+cleanup and asked for the script to be retired; the lane then read that as an accidental
+deletion and regenerated it. The withdrawal was deliberate and is now stated where it
+will be found - in the retired script's docstring and in FIGURE_PLAN.md - not only in a
+chat message.

@@ -182,8 +182,8 @@ def panel_c(fig, spec):
     axg.set_ylim(0, 5.4)
     axg.text(3.0, 0.5, "no Na⁺ within ~6 Å", ha="center", fontsize=5.8, color="#555555")
     axg.set_ylabel("g(r) Na⁺–substrate", fontsize=6.5)
-    axg.legend(fontsize=5.6, loc="upper left", frameon=False, handlelength=1.4,
-               bbox_to_anchor=(0.0, 0.99))
+    # series key is a shared figure-level legend (outside the axes) so it cannot
+    # print over the data / background shading; see main()
     axg.tick_params(labelbottom=True, labelsize=6)
     style_axis(axg)
     axn.axvline(2.3, color="#999999", ls=":", lw=0.7)
@@ -230,10 +230,6 @@ def panel_d(fig, spec):
     axt.set_ylabel("bilayer thickness (Å)", fontsize=6.5)
     axt.set_xlabel("time (ns)", fontsize=7)
     axt.text(2, 44.3, "stable ~40 Å", fontsize=5.6, color="#555555", va="top")
-    # legend in the thickness panel's empty upper band (RMSD panel is data-dense);
-    # handles come from the labelled RMSD curves
-    axt.legend(*axr.get_legend_handles_labels(), fontsize=5.6, loc="upper right",
-               frameon=False, handlelength=1.4, bbox_to_anchor=(1.0, 1.02))
     style_axis(axt)
     plabel(axr, "d", x=-0.26, y=1.06)
 
@@ -247,6 +243,12 @@ def main():
     panel_b(fig.add_subplot(top[1]))
     panel_c(fig, bot[0])
     panel_d(fig, bot[1])
+    # one shared series key for c and d, placed OUTSIDE the axes (colour + linestyle)
+    from matplotlib.lines import Line2D
+    handles = [Line2D([], [], color=RDF_COL[n], ls=RDF_LS[n], lw=1.2, label=RDF_LBL[n])
+               for n in RDF_ORDER]
+    fig.legend(handles=handles, loc="outside lower center", ncol=3, frameon=False,
+               fontsize=5.6, handlelength=1.6)
     files = save_pub(fig, "Fig6_SMVT_carboxyl_recognition", outdir=OUTDIR, panels=4)
     plt.close(fig)
     os.makedirs(NPJDIR, exist_ok=True)
