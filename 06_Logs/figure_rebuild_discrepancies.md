@@ -418,3 +418,51 @@ the full run, and picking 30 to make the csv agree would be choosing a number to
 file rather than stating what was done. This needs an author decision: either re-derive
 the correction over a documented set and regenerate Table 2 and FigS1, or state in
 Methods the exact test count and why three types were excluded.
+
+## MAJOR: failed dockings were being carried as data
+
+Surfaced by the visual pass noticing FigS2's y-axis reaching +15, and confirmed by
+counting. Vina returns `0.000` when it finds no solution and a **positive** score when the
+pose is repulsive; neither is a weak binder, both are failures.
+
+| source | rows | `0.000` | positive | usable (negative) |
+|---|---|---|---|---|
+| `screening_master_results.csv` (Fig. 5, FigS2) | 440 | 4 | 13 | **423** |
+| `docking_final/results.csv` (expanded library) | 9,659 | 2,646 | 1,011 | **6,002** |
+
+Consequences, applied or dispatched:
+- The manuscript said "440 compounds were successfully docked and analyzed". 17 of them
+  were not successfully docked. Corrected to 423 usable with the failure counts stated.
+- The expanded library's 11,823 figure never had a validity denominator attached: only
+  6,002 produced a usable score, i.e. about half the assembled library carries no binding
+  information. Methods and the Results paragraph now say so, and warn that chemotype
+  enrichment must be read against 6,002 rather than 11,823.
+- Fig. 5 and FigS2 were plotting the failures. Dispatched: filter to negative scores and
+  report the dropped count.
+- The reported hit counts (20 below -8.0, 349 below -7.0) are unaffected, since a failure
+  cannot pass a negative threshold - the defect was in the *denominator and the figures*,
+  not in the hit lists.
+
+## FigS9's flat hydromorphone panel is real data, not a rendering bug
+
+The visual pass flagged it as a dead panel and asked whether it was vmax clipping. It is
+not: `HYDROMORPHONE_dccm.npy` is 1905x1905 with min -0.087, max 1.000, mean 0.413 and 644
+distinct values - so it genuinely lacks the anti-correlated blocks the other seven
+complexes show (their minima run -0.24 to -0.94). The fix is display-side (per-panel
+normalisation or an annotated range) plus a legend sentence stating the absence of
+negative correlation; the underlying result stands.
+
+## Visual pass items under repair (FigS1-S10)
+
+FigS1 colour-only High/Low (unresolved: the page contains both a dashed and a solid
+stroke pattern, so the lane must determine which curves carry which), FigS2 failed-dock
+contamination, FigS3 left-edge label clipping (my page-edge measurement found none, so it
+is either an axes-level clip or a false positive - to be adjudicated by eye), FigS4 legend
+over the tallest bars in both panels, FigS6 undefined white cells against a 2-6 A colorbar,
+FigS7 unnamed y axis with units, FigS8 Start/End markers clipped by the spine, FigS10
+caption ending at 147.2 mm on a 147.1 mm canvas.
+
+FigS10's overflow also shows a hole in my own gate: it flags text outside the canvas with
+a 0.5 pt tolerance, and this one overflows by 0.28 pt. Left as is deliberately - tightening
+the tolerance would start failing figures for sub-pixel reasons; the fix belongs in the
+text, not the gate.
