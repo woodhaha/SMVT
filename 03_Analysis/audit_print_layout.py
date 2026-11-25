@@ -15,6 +15,7 @@ can see.
 """
 import glob
 import os
+import re
 import sys
 
 import fitz  # pymupdf
@@ -80,6 +81,7 @@ for f in sorted(glob.glob(os.path.join(FIGDIR, "*.pdf"))):
     h = p.rect.height * MM
     R = p.rect
     sizes = []
+    texts = []
     outside = 0
     for blk in p.get_text("dict")["blocks"]:
         for ln in blk.get("lines", []):
@@ -87,6 +89,7 @@ for f in sorted(glob.glob(os.path.join(FIGDIR, "*.pdf"))):
                 if not sp["text"].strip():
                     continue
                 sizes.append(sp["size"])
+                texts.append(sp["text"])
                 b = sp["bbox"]
                 if b[0] < R.x0 - 0.5 or b[2] > R.x1 + 0.5 or b[1] < R.y0 - 0.5 or b[3] > R.y1 + 0.5:
                     outside += 1
@@ -95,8 +98,11 @@ for f in sorted(glob.glob(os.path.join(FIGDIR, "*.pdf"))):
         continue
     mn = min(sizes)
     scale = TW / w
+    text = " ".join(texts)
     rows.append(dict(name=os.path.basename(f), w=w, h=h, mn=mn, mx=max(sizes),
-                     sc=scale, pp=mn * scale, ph=h * scale, outside=outside))
+                     sc=scale, pp=mn * scale, ph=h * scale, outside=outside,
+                     ascii_neg=len(re.findall(r"(?<![\w.])-(?=\d)", text)),
+                     u2212=text.count("−")))
 
 hdr = f"{'figure':44s}{'authW':>7}{'authPt':>8}{'scale':>7}{'printPt':>9}{'printH':>8}  issue"
 print(hdr)
@@ -107,6 +113,12 @@ for r in rows:
         iss.append(f"prints {r['pp']:.1f} pt < 5 pt floor")
     if r.get("outside"):
         iss.append(f"{r['outside']} text spans drawn OUTSIDE the canvas = lost in print")
+    if r.get("ascii_neg") and r.get("u2212"):
+        iss.append(f"mixes ASCII-hyphen negatives ({r['ascii_neg']}) with the Unicode "
+                   f"minus ({r['u2212']})")
+    elif r.get("ascii_neg"):
+        iss.append(f"{r['ascii_neg']} negative numbers use the ASCII hyphen, not the "
+                   f"Unicode minus used by tick labels")
     if r["ph"] > 220:
         iss.append(f"prints {r['ph']:.0f} mm tall")
     if abs(r["w"] - TW) > 6:
@@ -123,4 +135,7 @@ print(f"authored off the {TW:.0f} mm column : {sum(1 for r in rows if abs(r['w']
 lost = [(r['name'], r['outside']) for r in rows if r.get("outside")]
 print(f"text drawn outside its own canvas : {len(lost)}/{len(rows)}"
       + ("" if not lost else "  " + ", ".join(f"{n}({k})" for n, k in lost)))
-sys.exit(1 if (any(x < 5.0 for x in pp) or lost) else 0)
+bad_minus = [(r['name'], r['ascii_neg']) for r in rows if r.get("ascii_neg")]
+print(f"ASCII-hyphen negative numbers   : {len(bad_minus)}/{len(rows)}"
+      + ("" if not bad_minus else "  " + ", ".join(f"{n}({k})" for n, k in bad_minus)))
+sys.exit(1 if (any(x < 5.0 for x in pp) or lost or bad_minus) else 0)

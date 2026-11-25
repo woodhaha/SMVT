@@ -6,11 +6,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matplotlib.pyplot as plt
 from fig_style import apply_style, save_pub, rendered_floor, COLUMN_MM
 
-FIGS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                    "npj_submission", "figures")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIGS = os.path.join(ROOT, "npj_submission", "figures")
+# the superseded masters still live in the manuscript figure folder; the submission
+# package keeps only the 23 that the tex actually references
+LEGACY = os.path.join(ROOT, "04_Manuscript", "figures")
 
 # 1. reading back a known-offending master: FigS23 was authored 178.4 mm at 4.6 pt
-printed, authored, w, worst = rendered_floor(os.path.join(FIGS, "FigS23_SLC5A6_celltype.pdf"))
+printed, authored, w, worst = rendered_floor(os.path.join(LEGACY, "FigS23_SLC5A6_celltype.pdf"))
 assert abs(w - 178.4) < 1.0, f"width read {w}"
 assert abs(authored - 4.6) < 0.2, f"authored floor read {authored}"
 assert printed < 5.0, f"FigS23 should print below 5 pt, computed {printed}"
@@ -114,4 +117,26 @@ for t in list(ax7.texts):
     t.remove()
 save_pub(fig7, os.path.join(T, "gate_one_clean"), formats=("pdf",), panels=1)
 print("single-plate figure without a letter accepted  OK")
+
+# 10. minus glyphs normalised, and chemical nomenclature left untouched
+fig8, ax8 = plt.subplots(figsize=(COLUMN_MM / 25.4, 60 / 25.4))
+ax8.plot([1, 2, 3], [1, 4, 9])
+ax8.set_xlabel("biotin (R4) -6.82 kcal/mol", fontsize=7)
+ax8.set_ylabel("1,3-diacetyladamantane; 0.56-0.82 A; 5-HTP", fontsize=7)
+# the case the first pattern missed: the whole text item starts with the minus
+ax8.text(1.5, 5, "-8.17", fontsize=7)
+ax8.annotate("phenobarbital -8.30", (2, 4), fontsize=7)
+save_pub(fig8, os.path.join(T, "gate_minus"), formats=("pdf",))
+from fig_style import _pdf_text_items  # noqa: E402
+
+items = " ".join(t for t, _ in _pdf_text_items(os.path.join(T, "gate_minus.pdf")))
+assert "−6.82" in items, "negative number was not converted to the Unicode minus"
+assert "-6.82" not in items, "ASCII minus survived in a negative number"
+assert "1,3-diacetyladamantane" in items and "0.56-0.82" in items, \
+    "nomenclature / range hyphens must not be touched"
+assert "5-HTP" in items, "compound name hyphen must not be touched"
+assert "−8.17" in items and "-8.17" not in items, \
+    "a standalone negative label must still be normalised"
+assert "phenobarbital −8.30" in items, "annotate() negative not normalised"
+print("minus normalised incl. standalone labels; nomenclature, ranges, names untouched  OK")
 print("\nALL GATE CHECKS PASS")

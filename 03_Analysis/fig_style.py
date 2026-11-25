@@ -124,6 +124,34 @@ def add_panel_label(ax, label, x=-0.08, y=1.02, size=8):
             fontweight="bold", va="top", ha="right")
 
 
+# A negative number written with the ASCII hyphen is a different glyph from the
+# Unicode minus matplotlib uses for tick labels, so a single figure can end up with
+# both (measured: 8 of 23 masters mix them, 3 are all-ASCII, 6 all-minus). One place
+# fixes all of them and cannot be forgotten by the next script.
+#
+# The lookbehind rejects a preceding letter, digit or dot, which is what keeps
+# chemical nomenclature (5,5-dimethyl-, 1,3-diacetyladamantane), DOIs
+# (s12885-026-17266-7), residue ranges (0.56-0.82) and names (5-HTP, anti-2020) on the
+# ASCII hyphen. It is "not preceded by a word character" rather than "preceded by
+# whitespace" because a standalone annotation whose whole text is "-6.82" has no
+# preceding character at all - the first version of this pattern missed exactly those.
+_MINUS_RE = re.compile(r"(?<![\w.])-(?=\d)")
+
+
+def normalize_minus(fig):
+    """Replace ASCII-hyphen negative numbers with the Unicode minus, in place."""
+    n = 0
+    for obj in fig.findobj(matplotlib.text.Text):
+        t = obj.get_text()
+        if not t or "-" not in t or "$" in t:
+            continue  # mathtext already renders its own minus
+        fixed = _MINUS_RE.sub("−", t)
+        if fixed != t:
+            obj.set_text(fixed)
+            n += 1
+    return n
+
+
 def _pdf_page1(pdf_path):
     """(width_mm, [(text, size_pt), ...]) of the first page, from the written file."""
     import fitz  # pymupdf
@@ -199,6 +227,7 @@ def save_pub(fig, stem, outdir=None, formats=("pdf", "svg", "png", "tiff"),
     if outdir:
         os.makedirs(outdir, exist_ok=True)
         stem = os.path.join(outdir, os.path.basename(stem))
+    normalize_minus(fig)
     written = []
     for ext in formats:
         path = f"{stem}.{ext}"
@@ -250,6 +279,13 @@ def save_pub(fig, stem, outdir=None, formats=("pdf", "svg", "png", "tiff"),
                     f"from the raster/vector output (typical of transAxes text or "
                     f"annotate in a layout='none' figure; use fig.text in figure "
                     f"coordinates instead)")
+        leftover = [t for t, _s in _pdf_text_items(pdf)
+                    if "$" not in t and _MINUS_RE.search(t)]
+        if leftover:
+            problems.append(
+                f"negative numbers still use the ASCII hyphen in {len(leftover)} "
+                f"labels (e.g. {leftover[0][:40]!r}) - the canvas mixes minus glyphs "
+                f"with the Unicode minus matplotlib draws for tick labels")
         if panels:
             got = rendered_panels(pdf)
             if panels == 1:
