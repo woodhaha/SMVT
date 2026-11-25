@@ -21,7 +21,19 @@ import fitz
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGDIR = os.path.join(ROOT, "npj_submission", "figures")
 
-OVERLAP = 0.30      # fraction of the smaller span covered before it counts
+# fraction of the smaller span covered before it counts. 0.30 was the shipped value and it
+# hid 52 real collisions in FigS3 (long pathway labels at 21%), plus FigS13's three and
+# Fig5's one; 0.10 is the new gate. Override with OVERLAP=0.05 to see near-touches as a
+# triage question without lowering the shipped gate.
+#
+# Known limits of this check, so a clean run is not mistaken for a visual pass:
+# - text over DATA is not measured here, only text over text; a label sitting on its own
+#   marker (FigS11's "BIO") or on 3D bonds (FigS12) needs fig_style.overlay_collisions or
+#   an eye. That is why the docstring's own FigS11 example reports 0 pairs from this file.
+# - rotated text carries an axis-aligned bbox, which inflates its footprint and would
+#   manufacture collisions. Measured on the current set: 0 of the pairs involve a rotated
+#   line, so no correction is applied; if that ever changes, split by line["dir"] first.
+OVERLAP = float(os.environ.get("OVERLAP", "0.10"))
 
 
 def spans_of(page):

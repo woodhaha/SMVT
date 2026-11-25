@@ -593,3 +593,41 @@ cleanup and asked for the script to be retired; the lane then read that as an ac
 deletion and regenerated it. The withdrawal was deliberate and is now stated where it
 will be found - in the retired script's docstring and in FIGURE_PLAN.md - not only in a
 chat message.
+
+## Visual pass 2026-11-26 — every claim adjudicated against geometry, not accepted
+
+An independent eye pass (18 figures, rendered at 150 dpi) reported 11 figures carrying at
+least one defect. Measured rather than trusted, because the same session had already been
+wrong in both directions. Outcome: **4 of 11 confirmed, 7 refuted, and the eye pass missed
+the single worst figure in the set.**
+
+Confirmed (fix dispatched):
+- **FigS3_SMVT_enrichment — 52 colliding pairs, worst 21%.** The eye pass graded this
+  figure "OK". Long pathway labels ("Sulfur compound metabolism", "Organic anion transport",
+  "Organic acid transport", "Carboxylic acid transport") crowd the category axis. This was
+  invisible to the shipped gate because its threshold was 0.30; lowered to 0.10 it is the
+  worst figure in the package. **Both passes were necessary and neither was sufficient.**
+- **FigS13_SMVT_survival_vs_expression — 3 pairs:** STAD on the "2.4" tick (22%), LGG on
+  MESO (24%), LGG on KIRP (17%). Matches the reported cluster.
+- **Fig5_SMVT_virtual_screening — 1 pair:** Naftazone on Esketamine (23%).
+- **FigS9_SMVT_dccm — titles adjacent at 6%,** reported as "collide into one string". Real
+  adjacency, exaggerated severity.
+
+Refuted by measurement:
+- **FigS6 colour-only — no.** Measured against cividis over the figure's own vmin=1.5/
+  vmax=6.0: the `set_bad` grey #f0f0f0 has relative luminance 0.871 while the lightest
+  plotted colour (6.0 A) is 0.790, and **0% of the scale lies within 0.04 luminance of it**.
+  Separately, the page already carries a text key ("grey cells = no contact recorded") and
+  H-bond cells carry a white/black star, so colour is not the sole encoding. (My first
+  probe of this measured against the wrong colormap and reported the opposite; corrected.)
+- **FigS8 missing panel letters — not a defect.** The legend opens "Single plate:" and
+  references no letters; `rendered_panels()` returns none. Self-consistent, and it satisfies
+  the rule that a single plate must not carry a stray "a".
+- **Fig3 (V120I/F vs R142*), Fig6 (7.0 threshold vs biotin), FigS1 (letter a vs the 1.0
+  tick), FigS11 (BIO), FigS12 (atom labels) — 0 overlapping pairs at a 5% threshold.**
+  Consistent with the pass's own caveat that it judged fine detail at reduced resolution.
+
+Known blind spot left open, deliberately: **text over 3D-rendered data** (FigS12's atom
+labels over bonds) is not measurable by either audit — `audit_text_overlaps.py` sees only
+text-vs-text, and `overlay_collisions` excludes the 3D collection classes. It needs an eye
+at print zoom, not a gate. Do not record FigS12 as machine-verified.
