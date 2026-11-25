@@ -631,3 +631,32 @@ Known blind spot left open, deliberately: **text over 3D-rendered data** (FigS12
 labels over bonds) is not measurable by either audit — `audit_text_overlaps.py` sees only
 text-vs-text, and `overlay_collisions` excludes the 3D collection classes. It needs an eye
 at print zoom, not a gate. Do not record FigS12 as machine-verified.
+
+## 300 dpi zoom check 2026-11-26 — the class no gate of mine can see
+
+Rendered FigS11 and FigS12 at 300 dpi and looked at the pixels, because both were accused
+of text-over-data defects that `audit_text_overlaps.py` (text-vs-text only) and
+`overlay_collisions` (legends/annotations only) cannot measure.
+
+- **FigS12 - REFUTED.** The charge was "3D pose atom labels overlap each other and bonds".
+  There are no atom labels on that panel at all: it is spheres, bonds, X/Y/Z ticks and a
+  two-entry legend. The pass read the axis tick labels as atom labels.
+- **FigS11 - CONFIRMED.** "BIO" prints as "B" in the right-hand scatter's bottom-left
+  cluster, its own marker sitting on the "IO", and a second label is clipped at the panel
+  edge. This is plain `ax.text` over a PathCollection, which is precisely the gap: the
+  overlay gate's artist list covers legends, bbox-annotations and annotations, not direct
+  labels. Fix dispatched as label placement only.
+- **FigS12 whitespace - deliberate, left alone.** ~40% of the canvas height is blank
+  between panels a and b. Traced before touching: `hspace=0.55` is annotated in the source
+  as the clearance that keeps the 3D pane's "X (Å)" label off panel b's title - a collision
+  the overlap audit had already caught once. Reducing it trades dead space for a defect.
+  Reclaiming the space properly means flattening the 3D box aspect, which re-tunes the
+  pose rendering; not worth it for an SI figure while other lanes depend on the current
+  geometry. Panel b's y range 0-3.4 A for a curve that peaks at 0.65 A is likewise
+  deliberate (source comment: the mean/3.0 A labels live in the band above 0.7 A), and it
+  carries the scientific point that RMSD stays far below the 3.0 A same-fold threshold.
+
+Follow-up once the lanes land: add plain `ax.text` to `overlay_collisions`' overlay set so
+this class is gated rather than eyeballed. Deferred deliberately - editing the shared style
+module while three lanes are calling `save_pub` is the collision that blocked the SI lane
+earlier in this project.
