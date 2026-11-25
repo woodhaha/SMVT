@@ -78,7 +78,10 @@ Main figures, 9 → 8.
 | Fig. 7 | Expanded-library chemotypes: 20 structures, grouped by chemotype, ΔG labelled | Fig9 | kept, tighter grid |
 | Fig. 8 | Working model (schematic) | Fig2 | **moved last** — a model belongs where the reader has seen the evidence |
 
-Supplement, 27 → 16.
+Supplement, 27 → 15. (Amended 2026-11-25: the plan said 16, but old S20 / new
+FigS16, the membrane MM-GBSA per-residue decomposition, was withdrawn with the four
+transcribed affinity constants it drew — no source artefact for them exists on this
+machine. See `06_Logs/figure_rebuild_discrepancies.md`.)
 
 | new | from | change |
 |---|---|---|
@@ -92,7 +95,7 @@ Supplement, 27 → 16.
 | S13 | S16 | survival vs baseline expression (explains the dissociation — keep) |
 | S14 | S24 (b,c only) | HPA detection floor: MS 0/20 tissues vs axis enzymes 12–20/20, IHC max Medium 8/45, zero High. S24a (CPTAC log2FC) moves to main Fig. 1 |
 | S15 | S18 | membrane MD stability |
-| S16 | S20 | membrane MM-GBSA per-residue decomposition |
+| ~~S16~~ | S20 | **withdrawn** — membrane MM-GBSA per-residue decomposition, drawn from the four transcribed constants with no source artefact |
 | — | S17, S19, S21, S22 | folded into main Fig. 6 (Na⁺ RDF, charge gradient, rank discordance, BISCF3 stability) |
 | — | S23, S25, S26 | promoted to main Fig. 2 |
 
