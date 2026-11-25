@@ -115,7 +115,10 @@ ax.set_yticklabels([n for n, _, _ in partners], fontsize=6.5)
 ax.get_yticklabels()[0].set_fontweight("bold")
 ax.get_yticklabels()[0].set_color(PALETTE["blue"])
 ax.set_xticks(range(len(CHANNELS)))
-ax.set_xticklabels(CH_LABELS, fontsize=6, rotation=30, ha="right")
+# vertical: at 30 deg the rotated labels' boxes overlap their neighbours
+# (audit_text_overlaps); at 90 deg the box width is the type height, well under
+# the ~14 pt column pitch
+ax.set_xticklabels(CH_LABELS, fontsize=6, rotation=90, ha="center", va="top")
 for i, (n, score, _) in enumerate(partners):
     ax.text(len(CHANNELS) + 0.35, i, f"{score:.3f}", ha="center", va="center", fontsize=6,
             fontweight="bold", color=PALETTE["blue"] if n == "PDZD11" else "#333333")

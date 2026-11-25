@@ -492,3 +492,35 @@ Also flagged, not yet acted: 11/23 masters expose <= 1 stroke dash pattern. For 
 series or marker-encoded figures that is fine, so the tool reports it as a question
 rather than a failure - deliberately, since a gate that flags legitimate design gets
 ignored within a week.
+
+## The visual pass's two ESCALATEs were my stale contract, not the figures
+
+The reviewer compared the artwork against `FIGURE_PLAN.md` and correctly reported two
+mismatches. Both were my failure to update the plan after decisions taken during the
+build:
+
+1. "Fig. 6 is missing the charge-gradient panel - the title's own evidence has no
+   main-figure home." The panel was **withdrawn on purpose** when its four values turned
+   out to have no source artefact. The plan still described it.
+2. "Fig. 4 adds a panel and a seventh channel beyond the contract." Panel (c) (the PDZ
+   motif callout) was added by the owning lane as unique mechanism evidence, and six
+   channels was simply wrong - fusion 0.003 on SLC23A1 is a real seventh.
+
+Both rows are now amended, with the reason recorded inline so the next audit does not
+re-escalate a deliberate removal. Lesson kept: **a contract that is not updated when a
+decision is made becomes a defect generator** - it produced two confident, wrong bug
+reports against correct figures.
+
+## Main-figure defects genuinely under repair (from the same pass)
+
+Fig2d annotation box covering the PDAC-p1 row (the non-replication panel, worst place to
+hide a row); Fig3d stats block over the tallest histogram bars; Fig3c R123L label crowding
+the y-tick and its legend sitting inside the top-quartile band among the data points;
+Fig4 legend entries overlapping each other; Fig5c an unexplained blue/green split with no
+legend or direct label; Fig5a the biotin reference colliding with a legend row and quoting
+the zero-charge pilot value against charged bars; Fig5b/Fig6b truncated or colliding
+labels; Fig6c/d three series carried by hue alone, and Fig6d an x-axis with ticks but no
+numbers. Fig1, Fig8, FigS5 and FigS14 clean; Fig7 fixed and re-verified.
+
+Acceptance criterion for all of them: `audit_text_overlaps.py` reports 0 colliding pairs,
+and no annotation or legend bbox intersects a data artist - measured, not eyeballed.

@@ -46,7 +46,9 @@ for i, (ax, fn) in enumerate(zip(axes, TOPN)):
     ax.set_yticks(y)
     # GO/KEGG/Reactome terms come back lower-case from pathlinkR; the panel-label
     # gate scans every span at body size starting a-h, so upper-case the first letter.
-    ax.set_yticklabels(d.Description.str.slice(0, 46).map(lambda t: t[0].upper() + t[1:]),
+    # slice raised 46 -> 60: at 46 the two longest Reactome terms ended mid-word
+    # ("...and cofac|tors", "...and relate|d molecules") in the rendered figure.
+    ax.set_yticklabels(d.Description.str.slice(0, 60).map(lambda t: t[0].upper() + t[1:]),
                        fontsize=5.5)
     ax.invert_yaxis()
     ax.set_xlabel("−log₁₀(P)")  # unicode, not $_{10}$: mathtext scripts print at 0.7x and fail the 5 pt floor

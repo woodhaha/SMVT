@@ -72,11 +72,25 @@ Main figures, 9 → 8.
 | Fig. 1 | Pan-cancer expression + independent protein confirmation: (a) tumour-vs-normal box plots, 21 TCGA types; (b) log₂FC forest with 95% CI; (c) CPTAC MS tumour vs adjacent (COAD +1.05, LUSC +0.50); (d) pan-cancer heatmap | Fig1 a–d + FigS24a | **drop the volcano** (same two quantities as the forest), **promote** the CPTAC protein arm from the supplement |
 | **Fig. 2** | **SLC5A6 is tumour-intrinsic**: (a) cell-type positivity, GSE178341; (b) UMAP of 370,115 cells; (c) Visium HCC, 35.9% vs 1.5%, OR 36.8; (d) PDAC non-replication, reported as a negative | **S23 + S25 + S26** | **promoted to the main set — this is the figure the title names** |
 | Fig. 3 | Not mutation-driven and not cell-autonomously essential: (a) mutation frequency per type; (b) lollipop over the 635 aa; (c) ESM-2 pathogenicity vs distance to the biotin site; (d) DepMap Chronos gene-effect distribution against the −0.5 threshold | Fig3 + Fig4 + text-only DepMap/ESM-2 | merged; **(c) and (d) are results the paper reported in prose with no figure** |
-| Fig. 4 | PPI neighbourhood: (a) hub-and-spoke STRING ≥0.4; (b) six-channel evidence matrix | Fig5 + Fig6 | merged, one STRING call = one figure |
+| Fig. 4 | PPI neighbourhood: (a) hub-and-spoke STRING ≥0.4 with direct labels; (b) **seven**-channel evidence matrix (fusion 0.003 on SLC23A1 is a real non-zero channel, so six was wrong); (c) PDZ-binding-motif callout, `QETSL` | Fig5 + Fig6 | merged, one STRING call = one figure; panel (c) added during the build as the unique mechanism evidence, and the combined-score bar ladder was dropped as a third rendering of Table 4 + (b) |
 | Fig. 5 | Virtual screen: (a) volcano, 440 docked; (b) ECFP4 chemical-space PCA; (c) top-20 with clinical annotation | Fig7 | kept |
-| **Fig. 6** | **Carboxyl recognition determines binding**: (a) biotin ureido vs barbituric malonylurea 2D; (b) docking ΔG ladder incl. the 8 barbiturates; (c) membrane MM-GBSA ΔG by ligand charge class; (d) Na⁺–substrate RDF | Fig8 + S17 + S19 + S21 | **the title's own evidence, promoted; docking-vs-MMGBSA discordance now sits in one panel instead of being argued across two figures** |
+| **Fig. 6** | **Carboxyl recognition determines binding**: (a) biotin ureido vs barbituric malonylurea 2D; (b) docking ΔG ladder for all **12** barbiturates (R4, meeko-charged, same-round biotin −6.82 reference); (c) Na⁺–substrate RDF plus the functional-Na⁺ running coordination number; (d) membrane stability — ligand RMSD, drift, bilayer thickness | Fig8 + S17 + S18 + S19 + S21 + S22 | **the title's own evidence, promoted; docking-vs-MMGBSA discordance now sits in one panel instead of being argued across two figures** |
 | Fig. 7 | Expanded-library chemotypes: 20 structures, grouped by chemotype, ΔG labelled | Fig9 | kept, tighter grid |
 | Fig. 8 | Working model (schematic) | Fig2 | **moved last** — a model belongs where the reader has seen the evidence |
+
+**Amended after the build, so the contract and the artwork agree (2026-11-25/26).** Two
+panels this plan originally specified were deliberately removed, and a figure audit
+comparing against the un-amended plan will (correctly) report them as missing:
+
+- Fig. 6's membrane **MM-GBSA charge-gradient panel is withdrawn**, not forgotten. The
+  four affinities, their SDs and the decomposition terms have no source artefact on this
+  machine - they exist only as transcribed constants in `make_mmgbsa_figures.py` and in
+  the text - and the paper's rule is that every number a figure draws must be
+  recomputable from something a reviewer could request. The carboxyl argument now rests
+  on the geometry in (a), the site separation in (c), the stability in (d), and the
+  published transport literature.
+- Fig. 1's **volcano panel is dropped** (it replotted the forest's two quantities) and
+  the CPTAC protein arm was promoted into it from the supplement.
 
 Supplement, 27 → 15. (Amended 2026-11-25: the plan said 16, but old S20 / new
 FigS16, the membrane MM-GBSA per-residue decomposition, was withdrawn with the four

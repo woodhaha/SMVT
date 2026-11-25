@@ -1,7 +1,8 @@
 """Fig. 5 | SMVT virtual screen (main figure, npj SBA; restyle of old Fig7).
 
 Three panels, all recomputed from 03_Analysis/outputs/screening_master_results.csv
-(440 docked compounds with valid affinities):
+(423 valid docks; 17 failed dockings excluded — 4 Vina 0.000 no-solution sentinels
+and 13 positive best_affinity up to +15.54, all NonHit, none in the top-20):
   (a) volcano: docking Delta-G vs per-round Z-score, six hit levels (L1-L5 + non-hit),
       colour + marker redundant encoding, biotin / threshold reference lines.
   (b) ECFP4 (Morgan r=2, 1024 bit) chemical-space PCA, hit vs non-hit, top hits named.
@@ -180,11 +181,14 @@ def main():
     master = pd.read_csv(os.path.join(ROOT, "03_Analysis", "outputs",
                                       "screening_master_results.csv"))
     biotin = float(master.loc[master["name"] == "Biotin", "best_affinity"].iloc[0])
-    print(f"{len(df)} docked compounds; biotin reference {biotin:.3f}")
+    n_total = int(master["best_affinity"].notna().sum())
+    n_excluded = n_total - len(df)
+    print(f"{n_total} rows -> {len(df)} valid docks ({n_excluded} failed excluded); "
+          f"biotin reference {biotin:.3f}")
     fig = plt.figure(figsize=(COLUMN, 128 / 25.4))
     outer = fig.add_gridspec(2, 1, height_ratios=[1.0, 1.12], hspace=0.30)
     top = outer[0].subgridspec(1, 2, wspace=0.26)
-    panel_a(fig.add_subplot(top[0]), df, biotin)
+    panel_a(fig.add_subplot(top[0]), df, biotin, n_excluded)
     panel_b(fig.add_subplot(top[1]), df)
     panel_c(fig.add_subplot(outer[1, :]), df, biotin)
     files = save_pub(fig, "Fig5_SMVT_virtual_screening", outdir=OUTDIR, panels=3)

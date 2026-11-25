@@ -76,10 +76,12 @@ for i, abbrev in enumerate(sig.cancer):
     m["OS_status"] = m["OS_status"].astype(int)
     med = m["expr"].median()
     hi, lo = m[m["expr"] >= med], m[m["expr"] < med]
+    # High solid / Low dashed: the KM pair was colour-only (verdict confirmed —
+    # the dashed span found on the page was the HR=1 reference line, not a curve)
     KaplanMeierFitter().fit(hi["OS"], hi["OS_status"], label=f"High (n={len(hi)})").plot_survival_function(
-        ax=ax, color=PALETTE["red"], lw=1.2, ci_show=False)
+        ax=ax, color=PALETTE["red"], lw=1.3, ls="-", ci_show=False)
     KaplanMeierFitter().fit(lo["OS"], lo["OS_status"], label=f"Low (n={len(lo)})").plot_survival_function(
-        ax=ax, color=PALETTE["blue"], lw=1.2, ci_show=False)
+        ax=ax, color=PALETTE["blue"], lw=1.3, ls="--", ci_show=False)
     lr = logrank_test(hi["OS"], lo["OS"], event_observed_A=hi["OS_status"], event_observed_B=lo["OS_status"])
     # keep the second title line inside the ~25 mm panel width
     ax.set_title(f"{abbrev} (n={len(m)})\nHR {r.hr:.1f} · q {r.q:.0e}", fontsize=6.5)

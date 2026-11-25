@@ -117,8 +117,9 @@ axb.set_yticks(y)
 axb.set_yticklabels([SHORT[c] for c in order], fontsize=6)
 axb.set_xlabel("Vina score (kcal/mol)")
 axb.set_xlim(-9.4, 0)
-axb.set_title("In-bar number = rank on that receptor; hatched blue = AF2 model, "
-              "solid orange = cryo-EM 26va", fontsize=6.8)
+# receptor key is on the bars themselves; full clause ran to x=147.2 mm and
+# clipped the cryo-EM wording off the 147.1 mm canvas
+axb.set_title("In-bar number = rank on that receptor", fontsize=6.8)
 axb.grid(axis="x", alpha=0.2)
 add_panel_label(axb, "b", x=-0.10)
 

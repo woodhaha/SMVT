@@ -130,7 +130,8 @@ ax.set_xticklabels(labels, fontsize=5.5, rotation=60, ha="right")
 ax.set_yticks(range(len(COMPS)))
 ax.set_yticklabels([SHORT[c] for c in COMPS], fontsize=6)
 ax.set_xlabel("Pocket residue")
-ax.set_title("Minimum ligand–residue distance (Å) over 100 ns; ★ = hydrogen bond", fontsize=7)
+ax.set_title("Minimum ligand–residue distance (Å) over 100 ns; ★ = hydrogen bond; "
+             "grey cells = no contact recorded", fontsize=7)
 fig.colorbar(im, ax=ax, shrink=0.75, label="Distance (Å)")
 ship(fig, "FigS6_SMVT_contact_heatmap", 1)  # single plate: no panel letter
 
@@ -170,9 +171,9 @@ for ax, (name, color) in zip(axes, [("BIOTIN", PALETTE["blue"]),
     mg = json.load(open(ANALYSIS / "docking_comparison.json"))[name]["mmgbsa"]
     ax.set_title(f"{name.title()}: Vina {v:.2f}, MM-GBSA {mg:.1f} kcal/mol", fontsize=7)
     ax.set_xlabel("X (Å)")
+    ax.set_ylabel("Y (Å)")
     ax.set_aspect("equal")
     ax.grid(alpha=0.15)
-axes[1].set_ylabel(None)
 add_panel_label(axes[0], "a", x=-0.20)
 add_panel_label(axes[1], "b", x=-0.13)
 ship(fig, "FigS7_SMVT_binding_modes", 2)
@@ -196,9 +197,9 @@ for i, c in enumerate(COMPS):
     X, Y = np.meshgrid((xe[:-1] + xe[1:]) / 2, (ye[:-1] + ye[1:]) / 2, indexing="ij")
     sm = ax.contourf(X, Y, FE.T, levels=np.arange(0, 7.5, 0.5), cmap="cividis", extend="max")
     ax.plot(d["pc1"][0], d["pc2"][0], marker="*", ls="none", ms=8, mfc="white",
-            mec="k", mew=0.6, label="Start")
+            mec="k", mew=0.6, label="Start", clip_on=False)
     ax.plot(d["pc1"][-1], d["pc2"][-1], marker="D", ls="none", ms=5, mfc="none",
-            mec="k", mew=0.8, label="End")
+            mec="k", mew=0.8, label="End", clip_on=False)
     ax.set_xlabel(f"PC1 ({d['var_exp'][0] * 100:.0f}%)", fontsize=6)
     ax.set_ylabel(f"PC2 ({d['var_exp'][1] * 100:.0f}%)", fontsize=6)
     ax.set_title(LITE[c], fontsize=6.5)
@@ -220,6 +221,10 @@ for ax, c in zip(axes.flat, KEY):
     im = ax.imshow(blocked, cmap="RdBu_r", vmin=-0.4, vmax=0.4, aspect="equal")
     ax.set_xlabel("Residue block (×50 aa)", fontsize=6.5)
     ax.set_ylabel("Residue block (×50 aa)", fontsize=6.5)
-    ax.set_title(c.title(), fontsize=7)
+    # shared colour scale is kept so panels are comparable; the annotated blocked
+    # range says where each panel's structure actually sits on that scale
+    lo, hi = float(blocked.min()), float(blocked.max())
+    note = f"blocks {lo:+.2f}…{hi:+.2f}" + (", no anti-correlated blocks" if lo > 0 else "")
+    ax.set_title(f"{c.title()} — {note}", fontsize=6.5)
 fig.colorbar(im, ax=axes, shrink=0.8, label="Pearson correlation", pad=0.02)
 ship(fig, "FigS9_SMVT_dccm", 1)  # single plate: no panel letter
