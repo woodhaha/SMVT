@@ -117,3 +117,6 @@ npj_submission/audit_verify_cache.json
 03_Analysis/_*.png
 03_Analysis/outputs/_*.png
 03_Analysis/_redock_*
+
+03_Analysis/_qa_raster.py
+03_Analysis/outputs/_qa/

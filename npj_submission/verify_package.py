@@ -120,6 +120,56 @@ try:
 except ImportError:
     check("Fig. 5 note cross-check ran", False, "pymupdf unavailable, NOT CHECKED")
 
+# ---------- 2c. Table 2 survival cells ----------
+# Every printed cell is recomputed from the two csvs that produced it. This table had
+# three independent defects caught by hand on 2026-11-26 (an FDR denominator of 30 in one
+# file versus 33 in the other, one row missing the BH step-up, and two cells rounded to
+# 1 s.f. inside a 2 s.f. column), so it is no longer trusted by eye.
+sv = pd.read_csv(os.path.join(ANALYSIS, "outputs", "pancan_survival_corrected.csv"))
+mv = pd.read_csv(os.path.join(ANALYSIS, "data", "multivariate_survival_results.csv"))
+check("survival FDR denominator equals the number of cancer types tested",
+      len(sv) == 33 and "33 cancer types" in tex, f"{len(sv)} rows in the csv")
+check("median-split screen has no continuous-expression residue",
+      abs(float(sv[sv.cancer == "ACC"].hr.iloc[0]) - 4.02) < 0.01,
+      f"ACC HR {sv[sv.cancer == 'ACC'].hr.iloc[0]}")
+
+_tab = re.search(r"\\label\{tab:survival.*?\}(.*?)\\end\{tabular\}", tex, re.S)
+# A row is "KIRC & 528 (173) & 2.07 [1.52--2.82] & $4.0\times10^{-6}$ & ... \\".
+# Match the whole row up to the line-ending \\ ; an earlier version used [^\\]+ here,
+# which stopped at the backslash inside \times and silently parsed zero rows.
+_rows = re.findall(r"^\s*([A-Z]{3,4})\s*&\s*(.*?)\s*\\\\\s*$", _tab.group(1), re.M)
+
+
+def _nums(cell):
+    """Every number in a cell, with LaTeX scientific notation folded into float form."""
+    s = (cell.replace("$", "").replace("\\times", "").replace("10^{", "e")
+         .replace("}", "").replace("--", " to "))
+    return [float(x) for x in re.findall(r"-?\d+\.?\d*(?:e-?\d+)?", s)]
+
+
+def _sf(x, n):
+    return float(f"{float(x):.{n}g}")
+
+
+# expected: N, events, HR, CI lo, CI hi, Cox P, FDR q, Adj HR, Adj P
+_SF = [None, None, 3, 3, 3, 2, 2, 3, 2]
+bad_cells = []
+for can, body in _rows:
+    s = sv[sv.cancer == can].iloc[0]
+    a = mv[mv.cancer == can].iloc[0]
+    want = [int(s.n), int(s.ev), _sf(s.hr, 3), _sf(s.hr_lo, 3), _sf(s.hr_hi, 3),
+            _sf(s.cox_p, 2), _sf(s.q, 2), _sf(a.hr_adj, 3), _sf(a.p_adj, 2)]
+    got = _nums(body)
+    if len(got) != len(want):
+        bad_cells.append(f"{can}: parsed {len(got)} numbers, expected {len(want)}")
+        continue
+    for i, (g, w) in enumerate(zip(got, want)):
+        tol = 0 if _SF[i] is None else max(abs(w) * 10 ** -_SF[i], 1e-12) * 0.51
+        if abs(g - w) > tol:
+            bad_cells.append(f"{can} col{i+1}: printed {g:g} vs recomputed {w:g}")
+check(f"every Table 2 cell matches the deposited survival csvs ({len(_rows)} rows)",
+      bool(_rows) and len(_rows) == 6 and not bad_cells, "; ".join(bad_cells[:8]))
+
 cp = pd.read_csv(os.path.join(DATA, "cancer_cptac_axis.tsv"), sep="\t")
 cp["pval_adj"] = cp.pval_adj.astype(float); cp["logFC"] = cp.logFC.astype(float)
 slc = cp[cp.Gene == "ENSG00000138074"]

@@ -192,11 +192,14 @@ Still open:
 - **S12**: the −6.762 biotin pose behind the legend's "0.37 Å COM displacement" no
   longer exists on disk; only the R4 re-dock (−6.816) survives, giving **0.42 Å**. Min
   inter-ligand distance 0.15 Å and RMSD 0.49 ± 0.11 Å over 11.2 ns reproduce. [pending]
-- **S13**: 2.08 vs 2.34, MWU P = 0.038, ρ = −0.16 P = 0.40 all reproduce — but the plot
-  joins survival × expression at **30** cancer types while the legend says 33. [pending]
-- **S1**: HRs and CIs match Table 2 exactly; BH q values from
-  `pancan_survival_corrected.csv` run slightly below Table 2's q column (KIRC 1.3e-4 vs
-  1.5e-4, LGG 1.1e-3 vs 1.2e-3) — a different test count at the table stage. [open, low]
+- **S13**: RESOLVED 2026-11-26. The 30-vs-33 join was a symptom of the same root cause as
+  S1: the deposited survival csv held 30 rows. With `survival_medsplit_all_types.py` the
+  join is 33 and the stats moved to **2.08 vs 2.36, MWU P = 0.024, ρ = −0.23 P = 0.21**;
+  tex body, S13 legend and the old 04_Manuscript draft all synced. The MWU claim survived
+  and strengthened; the Spearman stayed non-significant, so no claim was lost.
+- **S1**: RESOLVED 2026-11-26. Same root cause as the FDR open item below: the csv's `q`
+  was BH over m=30 while Table 2's was BH over m=33. Regenerating the csv over all 33
+  tested types made them agree, and the Fig. S1 legend apology was deleted.
 - Both figures recorded as scriptless in FIGURE_PLAN turned out recoverable: old S9 has a
   producer (`MM-GBSA Analysis/_viz_binding_mode.py`, writes a different stem), and old
   S15 panel a was rebuilt from surviving `5-Hydroxytryptophan_docked.pdbqt` /
@@ -418,6 +421,47 @@ the full run, and picking 30 to make the csv agree would be choosing a number to
 file rather than stating what was done. This needs an author decision: either re-derive
 the correction over a documented set and regenerate Table 2 and FigS1, or state in
 Methods the exact test count and why three types were excluded.
+
+### RESOLVED 2026-11-26 — no author decision was needed; the denominator was computable
+
+The bullet above had the diagnosis partly wrong, so it is corrected here rather than
+appended to. Measured from `03_Analysis/data/multivariate_survival_results.csv` and
+`outputs/pancan_survival_corrected.csv`:
+
+1. **Both artefacts hold identical median-split Cox p-values** (max |Δp| = 0.0 over the six
+   reported types). There was never a data conflict, only a denominator conflict.
+2. The implied BH denominator is exact, not approximate: **Table 2's q = BH over m=33**
+   (all six rows give 33.0), **the csv's q = BH over m=30** (all 30 rows give 30.0). My
+   earlier "the printed column matches neither m exactly" was wrong - it matched m=33 to
+   five decimal places for five of six rows.
+3. **Where 33 comes from:** `TCGA.survival.sqlite` contains exactly 33 `survival.*` tables.
+   That is the number of hypotheses tested, so m=33 is the defensible denominator and the
+   csv's m=30 is the error - correcting over only the retained tests is exactly the subset-
+   the-denominator mistake.
+4. **Why m=33 had not actually been earned:** the 33-row `pancan_survival.csv` fits the Cox
+   model on *continuous* expression (its HR is `np.exp(cph.params_[SLC])`), so its CESC/
+   LAML/READ p-values belong to a different model from the median-split screen. Only the
+   log-rank column there is median-split (0.053/0.167/0.239).
+5. **Fix applied:** `03_Analysis/survival_medsplit_all_types.py` refits the median-split Cox
+   for all 33 types from inputs still on disk, and refuses to write unless it reproduces
+   Table 2's six HR/p/n/events first - which it does exactly. The three added types are
+   CESC p=0.203, READ p=0.308, LAML p=0.731, all far from significance, so **Table 2's
+   membership is unchanged** and FDR<0.05 still selects the same six. It then overwrites
+   `pancan_survival_corrected.csv` with the 33-row, m=33 version under the same schema, so
+   every consumer picks it up without a script edit.
+6. **Three real printing defects surfaced on the way**, all in Table 2, none previously
+   noticed: ACC's q omitted the BH step-up monotonicity (2.2e-2 -> **2.1e-2**, the printed
+   value was `p*m/rank` while the other five rows carry the step-up minimum), and three
+   cells were rounded to 1 s.f. inside a 2 s.f. column via double rounding - KIRC Cox P
+   4.0e-6 -> **4.4e-6** (4.388 -> 4.4), LGG adj P 6.0e-6 -> **5.7e-6** (5.695 -> 5.7),
+   UVM adj P 7.8e-4 -> **7.7e-4** (7.74569 -> 7.75 -> 7.8).
+7. **Gate added, and it was a false green for two iterations.** `verify_package.py` now
+   recomputes all nine numeric cells of Table 2 from the two csvs. My first version passed
+   vacuously because `[^\\]+` stopped at the backslash of `\times` and parsed zero rows;
+   the second parsed only 3 of 6 because `[A-Z]{4}` missed LGG/ACC/UVM. The check now
+   asserts `len(rows) == 6`, so a parse failure fails the build instead of passing it.
+   Lesson for the audits generally: **a check that extracts rows must assert it got the
+   expected number**, or it reports success on the empty set.
 
 ## MAJOR: failed dockings were being carried as data
 
