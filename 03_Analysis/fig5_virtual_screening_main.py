@@ -1,8 +1,11 @@
 """Fig. 5 | SMVT virtual screen (main figure, npj SBA; restyle of old Fig7).
 
-Three panels, all recomputed from 03_Analysis/outputs/screening_master_results.csv
-(423 valid docks; 17 failed dockings excluded — 4 Vina 0.000 no-solution sentinels
-and 13 positive best_affinity up to +15.54, all NonHit, none in the top-20):
+Three panels, R4-only population (author decision 2026-11-26) recomputed from
+03_Analysis/outputs/screening_master_results.csv: 356 R4 rows -> 352 valid docks
+(4 Vina 0.000 no-solution sentinels excluded; the 13 positive-score failures live in
+R1-R3 and are out of scope). z-score and hit levels recomputed WITHIN R4; biotin
+reference is the R4 meeko-charged -6.82. Bar colour = hit level, redundantly encoded
+by hatch and a direct L1/L2/L3 code per bar (greyscale-safe):
   (a) volcano: docking Delta-G vs per-round Z-score, six hit levels (L1-L5 + non-hit),
       colour + marker redundant encoding, biotin / threshold reference lines.
   (b) ECFP4 (Morgan r=2, 1024 bit) chemical-space PCA, hit vs non-hit, top hits named.
@@ -66,7 +69,12 @@ CLINICAL = {
     "PENTOBARBITAL": "anesthetic", "TETRAHYDROZOLINE": "decongestant",
     "MEPHENYTOIN": "anticonvulsant", "DEBRISOQUIN": "antihypertensive",
     "DEXRAZOXANE": "cardioprotectant", "CENOBAMATE": "anticonvulsant",
+    "METYRAPONE": "cortisol inhibitor",
 }
+# greyscale redundancy: each hit level also gets a distinct hatch (colour is never
+# the only encoding), and each bar carries a direct L1/L2/L3 code.
+LHATCH = {"L1_Strong": "", "L2_Moderate": "///", "L3_Absolute": "...",
+          "L4_BiotinLike": "xxx", "L5_Weak": "\\\\\\", "NonHit": "|||"}
 
 
 def plabel(ax, letter, x=-0.02, y=1.10):
@@ -74,12 +82,26 @@ def plabel(ax, letter, x=-0.02, y=1.10):
             ha="left", va="bottom")
 
 
-def load():
-    df = pd.read_csv(os.path.join(ROOT, "03_Analysis", "outputs",
-                                  "screening_master_results.csv"))
-    # Failed docks are not weak binders: Vina's 0.000 no-solution sentinel (4) and
-    # positive best_affinity (13, up to +15.54) are excluded. 440 -> 423 valid.
-    df = df[df["best_affinity"].notna() & (df["best_affinity"] < 0)].copy()
+def load(biotin):
+    """R4-only population (author decision 2026-11-26): the master file mixes R4
+    (chembl_ml_screen, meeko charges, exh 16) with R1-R3 (hand_picked, obabel zero
+    charges, exh 8). Restrict to R4, drop the 4 no-solution zeros (356 -> 352 valid),
+    and RECOMPUTE z-score and hit levels within R4 (rule from analyze_screening_results.py,
+    L4 anchored on the R4 biotin reference)."""
+    from scipy import stats
+    m = pd.read_csv(os.path.join(ROOT, "03_Analysis", "outputs",
+                                 "screening_master_results.csv"))
+    df = m[(m["round"] == "R4") & m["best_affinity"].notna()
+           & (m["best_affinity"] < 0)].copy()
+    df["z_score"] = stats.zscore(df["best_affinity"])
+    z, a = df["z_score"], df["best_affinity"]
+    lvl = pd.Series("NonHit", index=df.index)
+    lvl[z < -2.0] = "L1_Strong"
+    lvl[(z < -1.5) & (z >= -2.0)] = "L2_Moderate"
+    lvl[(a < -7.0) & (z >= -1.5)] = "L3_Absolute"
+    lvl[(a <= biotin) & (a > -7.0) & (z >= -1.5)] = "L4_BiotinLike"
+    lvl[(lvl == "NonHit") & (a < -6.0)] = "L5_Weak"
+    df["hit_level"] = lvl
     return df.sort_values("best_affinity").reset_index(drop=True)
 
 
@@ -133,7 +155,7 @@ def panel_b(ax, df):
                marker="o", edgecolors="none", label="hit", zorder=2)
     # annotate three chemically distinct hits (spread in PCA space) to avoid the
     # label pile-up that top-N-by-affinity produces for the clustered barbiturates
-    show = {"NAFTAZONE": (8, -13, "left"), "5-Hydroxytryptophan": (6, 9, "left"),
+    show = {"NAFTAZONE": (8, -13, "left"), "ESKETAMINE": (6, 9, "left"),
             "PHENOBARBITAL": (-6, 6, "right")}
     for i, nm in enumerate(names):
         if nm in show:
@@ -155,13 +177,16 @@ def panel_c(ax, df, biotin):
     vals = top["best_affinity"].values
     bars = ax.barh(y, vals, color=[LCOL[h] for h in top["hit_level"]],
                    edgecolor="black", linewidth=0.35, height=0.68, zorder=3)
+    for b, h in zip(bars, top["hit_level"]):
+        b.set_hatch(LHATCH[h])
     ax.axvline(biotin, color=PALETTE["blue"], ls=":", lw=1.0, zorder=2)
     ax.axvline(0, color="#888888", lw=0.5, zorder=2)
     ax.text(biotin, len(top) - 0.35, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
             fontsize=5.8, va="bottom", ha="center")
     for i, (_, row) in enumerate(top.iterrows()):
         v = row["best_affinity"]
-        ax.text(v - 0.05, i, f"{v:.2f}", va="center", ha="right", fontsize=5.8)
+        ax.text(v - 0.05, i, f"{v:.2f} {row['hit_level'][:2]}", va="center",
+                ha="right", fontsize=5.8)
         tag = CLINICAL.get(row["name"], "")
         if tag:
             ax.text(0.25, i, tag, va="center", ha="left", fontsize=5.8,
@@ -181,14 +206,15 @@ def panel_c(ax, df, biotin):
 
 
 def main():
-    df = load()
     master = pd.read_csv(os.path.join(ROOT, "03_Analysis", "outputs",
                                       "screening_master_results.csv"))
     biotin = float(master.loc[master["name"] == "BIOTIN", "best_affinity"].iloc[0])  # R4 charged
-    n_total = int(master["best_affinity"].notna().sum())
+    df = load(biotin)
+    n_total = int(((master["round"] == "R4") & master["best_affinity"].notna()).sum())
     n_excluded = n_total - len(df)
-    print(f"{n_total} rows -> {len(df)} valid docks ({n_excluded} failed excluded); "
+    print(f"R4 {n_total} rows -> {len(df)} valid docks ({n_excluded} failed excluded); "
           f"biotin reference {biotin:.3f}")
+    print("R4 hit levels:", df["hit_level"].value_counts().to_dict())
     fig = plt.figure(figsize=(COLUMN, 128 / 25.4))
     outer = fig.add_gridspec(2, 1, height_ratios=[1.0, 1.12], hspace=0.30)
     top = outer[0].subgridspec(1, 2, wspace=0.26)

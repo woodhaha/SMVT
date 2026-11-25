@@ -105,6 +105,21 @@ check("pilot round not pooled into Fig. 5",
       "not pooled" in tex or "reported separately" in tex,
       "tex must say the 84 hand-picked compounds are separate")
 
+# The figure's own self-documenting note went stale when the population changed: the
+# panel printed "423 valid docks" while plotting 352. Read the artwork's text back and
+# require its stated n to match the recomputed population.
+try:
+    import fitz
+    _p = os.path.join(FIGDIR, "Fig5_SMVT_virtual_screening.pdf")
+    _t = fitz.open(_p)[0].get_text() if os.path.exists(_p) else ""
+    _stated = re.findall(r"(\d+)\s+valid docks", _t)
+    check("Fig. 5's printed note matches the R4 population it plots",
+          _stated == [str(len(r4v))] if _stated else False,
+          f"panel says {_stated}, data says {len(r4v)}"
+          + ("" if _stated else " (no note found - generate it from the frame)"))
+except ImportError:
+    check("Fig. 5 note cross-check ran", False, "pymupdf unavailable, NOT CHECKED")
+
 cp = pd.read_csv(os.path.join(DATA, "cancer_cptac_axis.tsv"), sep="\t")
 cp["pval_adj"] = cp.pval_adj.astype(float); cp["logFC"] = cp.logFC.astype(float)
 slc = cp[cp.Gene == "ENSG00000138074"]
