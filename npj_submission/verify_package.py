@@ -88,6 +88,23 @@ unscreened = int((cov.gdsc2_match == "NOT SCREENED").sum())
 check("coverage table = 11 ligands, all NOT SCREENED",
       len(cov) == 11 and unscreened == 11, f"{len(cov)} rows, {unscreened} NOT SCREENED")
 
+# ---------- 2b. screening population ----------
+# Fig. 5 is drawn on the R4 screening round only. This drifted twice: first as
+# "440 successfully docked" (17 of them failures), then as a pooled 423 that mixed the
+# zero-charge pilot round into a charged screening figure.
+sm = pd.read_csv(os.path.join(ANALYSIS, "outputs", "screening_master_results.csv"))
+r4 = sm[sm["round"] == "R4"]
+r4v = r4[r4.best_affinity < 0]
+check("screening round is R4-only in the tex (352 usable of 356)",
+      len(r4) == 356 and len(r4v) == 352 and "352" in tex,
+      f"R4 rows {len(r4)}, usable {len(r4v)}")
+check("no '440 compounds ... docked' claim survives",
+      not re.search(r"440 compounds (?:were|successfully)", tex),
+      "the pooled count was wrong on two grounds")
+check("pilot round not pooled into Fig. 5",
+      "not pooled" in tex or "reported separately" in tex,
+      "tex must say the 84 hand-picked compounds are separate")
+
 cp = pd.read_csv(os.path.join(DATA, "cancer_cptac_axis.tsv"), sep="\t")
 cp["pval_adj"] = cp.pval_adj.astype(float); cp["logFC"] = cp.logFC.astype(float)
 slc = cp[cp.Gene == "ENSG00000138074"]

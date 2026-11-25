@@ -93,12 +93,19 @@ axl = fig.add_subplot(gs[1])
 axl.plot(t, r, color=PALETTE["blue"], lw=1.0)
 axl.axhline(r.mean(), color=PALETTE["red"], ls="--", lw=0.9)
 axl.axhline(3.0, color="gray", ls=":", lw=0.9)
-axl.text(t.max() * 0.99, r.mean() + 0.03, f"mean {r.mean():.2f} ± {r.std():.2f} Å",
-         ha="right", fontsize=6, color=PALETTE["red"])
-axl.text(t.max() * 0.99, 3.06, "3.0 Å", ha="right", fontsize=6, color="gray")
+# mean/3.0 labels live in the dead band above 0.7 Å (curve never rises past
+# 0.67) and carry leader lines back to their reference lines
+axl.set_ylim(0, 3.4)
+axl.annotate(f"mean {r.mean():.2f} ± {r.std():.2f} Å", (t.max() * 0.62, 1.0),
+             xytext=(t.max() * 0.62, 2.0), ha="center", fontsize=6,
+             color=PALETTE["red"],
+             arrowprops=dict(arrowstyle="-", color=PALETTE["red"], lw=0.6,
+                             shrinkB=2))
+axl.annotate("3.0 Å", (t.max() * 0.88, 3.0), xytext=(t.max() * 0.88, 3.25),
+             ha="center", fontsize=6, color="gray",
+             arrowprops=dict(arrowstyle="-", color="gray", lw=0.6, shrinkB=1))
 axl.set_xlabel("Time (ns)")
 axl.set_ylabel("Cα RMSD (Å)")
-axl.set_ylim(0, max(3.4, r.max() * 1.1))
 axl.set_title(f"5-HTP–SMVT, 2 fs production truncated by solver crash at {t.max():.1f} ns",
               fontsize=7)
 axl.grid(alpha=0.2)
