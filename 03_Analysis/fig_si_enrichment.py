@@ -32,7 +32,11 @@ TITLES = {"SMVT_GO_enrichment.csv": "GO Biological Process",
 
 # stacked, not side-by-side: 46-char term labels would squeeze a horizontal
 # panel's axes to a sliver at 147 mm (verified on the first render)
-fig, axes = plt.subplots(3, 1, figsize=(COLUMN, 138 * MM))
+# 138 -> 178 mm: at 138 the 18/13/17 rows sat at a ~5.5 pt pitch, under the
+# 6.7 pt height of a 5.5 pt label bbox, so every adjacent tick label and "n="
+# marker overlapped by ~1.3 pt (52 collision pairs in the audit). The extra
+# height lifts panel a's pitch to ~7.5 pt with no other change.
+fig, axes = plt.subplots(3, 1, figsize=(COLUMN, 178 * MM))
 for i, (ax, fn) in enumerate(zip(axes, TOPN)):
     d = pd.read_csv(G / fn)
     d = d[pd.to_numeric(d.pvalue, errors="coerce") < 0.05].dropna(subset=["pvalue"])
