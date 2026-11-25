@@ -172,13 +172,13 @@ for s, e in [(81, 115), (120, 155), (165, 195), (200, 235), (245, 275), (280, 31
     ax.add_patch(plt.Rectangle((s, -0.62), e - s, 0.34, color=PALETTE["gray"], alpha=0.55, zorder=2))
 ax.text(2, -0.45, "N", fontsize=6, va="center", color="#333333")
 ax.text(633, -0.45, "C", fontsize=6, va="center", ha="right", color="#333333")
-ax.text(220, -0.95, "TM1–7", fontsize=6, ha="center", color="#555555")
+ax.text(220, -1.4, "TM1–7", fontsize=6, ha="center", color="#555555")
 # label recurrent positions (>=3 events). The 120/136/142 cluster needs three
 # heights; 142/553 labels shift sideways so leader lines clear neighbouring text.
 lab = ns.groupby("pos").size()
 lab = lab[lab >= 3].sort_index()
-height = {120: 0.6, 136: 2.0, 142: 3.4, 365: 0.6, 553: 2.0, 592: 0.6}
-x_shift = {136: 250, 142: 200, 553: 500}
+height = {120: 3.4, 136: 2.0, 142: 3.4, 365: 0.6, 553: 2.0, 592: 3.4}
+x_shift = {136: 250, 142: 230, 553: 500}
 for i, p in enumerate(lab.index):
     hg = ns[ns["pos"] == p]["HGVSp_Short"].mode().iloc[0].replace("p.", "")
     if p == 120:
@@ -188,7 +188,7 @@ for i, p in enumerate(lab.index):
                 fontsize=6, ha="center", va="bottom",
                 arrowprops=dict(arrowstyle="-", lw=0.4, color="#888888"))
 ax.set_xlim(0, 640)
-ax.set_ylim(-1.15, ymax + 5.6)
+ax.set_ylim(-1.9, ymax + 6.2)
 ax.set_xlabel("SLC5A6 residue (635 aa)")
 ax.set_ylabel("Non-silent events")
 ax.legend(fontsize=6, loc="upper right", ncol=2, handletextpad=0.3, columnspacing=0.6)
@@ -208,25 +208,27 @@ ax.scatter(top["struct_dist"], top["composite_percentile"], s=16, color=PALETTE[
 # stats live in headroom above the data (percentiles cap at 100) so no point
 # and no guide line is ever overprinted
 ax.text(9.7, 112, "10 Å", fontsize=6, color="#555555", ha="right")
-ax.text(0.30, 0.985, f"{len(som)}/86 unique missense mapped (PDB 26va)\n"
-        f"top quartile: {n_far}/{len(top)} ({100*n_far/len(top):.0f}%) beyond 10 Å\n"
-        f"Spearman ρ = {rho:.3f}, P = {pval:.3f}", transform=ax.transAxes,
-        fontsize=6, va="top", ha="left")
-# R123L control has no structure distance (not in the mapped set): pin it to the
-# left margin at its percentile so it reads as a marginal reference, not a point.
-ax.scatter([-0.045], [ctl["composite_percentile"]], transform=ax.get_yaxis_transform(),
-           marker="*", s=42, color=PALETTE["green"], clip_on=False, zorder=5,
-           edgecolors="white", linewidths=0.3)
-ax.annotate("R123L control\n(24th pct)", (-0.045, ctl["composite_percentile"]),
-            xycoords=ax.get_yaxis_transform(), xytext=(6, 0), textcoords="offset points",
-            fontsize=6, va="center", ha="left", color=PALETTE["green"])
+ax.text(0.98, 0.985, f"{len(som)}/86 missense mapped\n"
+        f"top quartile: {n_far}/{len(top)} >10 Å\n"
+        f"({100*n_far/len(top):.0f}%); ρ = {rho:.3f}, P = {pval:.3f}",
+        transform=ax.transAxes, fontsize=6, va="top", ha="right")
+# R123L control has no structure distance (not in the mapped set): pin the star to
+# the left margin at its percentile (marginal reference, not a point) and keep its
+# label inside an empty pocket of the plot so it crowds neither ticks nor spine.
+ax.plot([-0.02, 0], [ctl["composite_percentile"]] * 2, transform=ax.get_yaxis_transform(),
+        color=PALETTE["green"], lw=1.2, clip_on=False, zorder=5)
+ax.annotate("R123L control (24th pct)", (0, ctl["composite_percentile"]),
+            xycoords=ax.get_yaxis_transform(), xytext=(1.2, 33), textcoords="data",
+            fontsize=6, va="bottom", ha="left", color=PALETTE["green"],
+            arrowprops=dict(arrowstyle="-", lw=0.4, color=PALETTE["green"]))
 ax.set_xlim(0, max(som["struct_dist"]) + 2)
-ax.set_ylim(0, 124)
+ax.set_ylim(0, 140)
 ax.set_yticks([0, 20, 40, 60, 80, 100])
 ax.set_xlabel("Distance from biotin site (Å, PDB 26va)")
 ax.set_ylabel("Composite pathogenicity percentile\n(lower = more deleterious)")
-ax.legend(fontsize=6, loc="lower right", handletextpad=0.3, frameon=True,
-          framealpha=0.85, edgecolor="none")
+# legend in the headroom above the data, one row: inside the pink band it read
+# as part of the data
+ax.legend(fontsize=6, loc="upper left", ncol=1, handletextpad=0.3, frameon=False)
 add_panel_label(ax, "c")
 
 # (d) DepMap Chronos distribution + lineage means, shared x
@@ -236,8 +238,13 @@ lo = np.floor(ess["gene_effect"].min() * 20) / 20 - 0.05
 hi = np.ceil(ess["gene_effect"].max() * 20) / 20 + 0.05
 axh.hist(ess["gene_effect"], bins=np.arange(lo, hi, 0.05), color=PALETTE["blue"],
          edgecolor="white", linewidth=0.3)
-axh.axvline(ESSENTIAL_CUT, color=PALETTE["red"], ls="--", lw=0.9)
-axh.text(ESSENTIAL_CUT + 0.012, axh.get_ylim()[1] * 0.97, "−0.5 common-\nessential cut",
+ytop = axh.get_ylim()[1]
+# threshold stops at the tallest bar so it never crosses the headroom labels
+axh.plot([ESSENTIAL_CUT] * 2, [0, ytop], color=PALETTE["red"], ls="--", lw=0.9)
+# headroom above the tallest bar: the stats block must not cover the mass at ~0
+axh.set_ylim(0, ytop * 1.32)
+axh.set_yticks([0, 100, 200])
+axh.text(0.02, 0.97, "−0.5 common-essential cut", transform=axh.transAxes,
          fontsize=6, color=PALETTE["red"], ha="left", va="top")
 axh.text(0.97, 0.97, f"n = {len(ess):,} lines\nmean {ess['gene_effect'].mean():+.3f}, "
          f"median {ess['gene_effect'].median():+.3f}\n{n_ess} line ({100*n_ess/len(ess):.1f}%) ≤ −0.5",
@@ -252,9 +259,9 @@ axl.scatter(by_lin["mean"], range(len(by_lin)), s=11, color=PALETTE["navy"], zor
             edgecolors="white", linewidths=0.3)
 axl.axvline(ESSENTIAL_CUT, color=PALETTE["red"], ls="--", lw=0.9)
 worst = by_lin.index[0]
-axl.annotate(f"most negative: {worst} {by_lin['mean'].iloc[0]:+.3f} (n={int(by_lin['n'].iloc[0])})",
-             (by_lin["mean"].iloc[0], 0), xytext=(by_lin["mean"].iloc[0] + 0.03, 0.4),
-             fontsize=6, va="center",
+axl.annotate(f"most negative:\n{worst} {by_lin['mean'].iloc[0]:+.3f} (n={int(by_lin['n'].iloc[0])})",
+             (by_lin["mean"].iloc[0], 0), xytext=(0.25, 1.5),
+             fontsize=6, va="center", ha="left",
              arrowprops=dict(arrowstyle="-", lw=0.4, color="#888888"))
 axl.set_yticks([])
 axl.set_ylim(len(by_lin) - 0.5, -1.6)

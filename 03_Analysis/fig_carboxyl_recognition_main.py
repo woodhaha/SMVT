@@ -55,6 +55,8 @@ NPJDIR = os.path.join(ROOT, "npj_submission", "figures")
 RDF_ORDER = ["BIOTIN", "PHENOBARBITAL", "5HTP"]
 RDF_COL = {"BIOTIN": PALETTE["blue"], "PHENOBARBITAL": PALETTE["red"],
            "5HTP": PALETTE["orange"]}
+# colour is never the only encoding: each ligand also gets a distinct linestyle
+RDF_LS = {"BIOTIN": "-", "PHENOBARBITAL": "--", "5HTP": ":"}
 RDF_LBL = {"BIOTIN": "Biotin (COO⁻)", "PHENOBARBITAL": "Phenobarbital (neutral)",
            "5HTP": "5-HTP (zwitterion)"}
 
@@ -136,15 +138,18 @@ def panel_b(ax):
             b.set_hatch("///")
     ax.axvline(-7.0, color="#666666", ls="--", lw=0.8, zorder=2)
     ax.axvline(biotin, color=PALETTE["blue"], ls=":", lw=1.1, zorder=2)
-    ax.text(biotin - 0.05, -0.95, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
-            fontsize=5.8, va="bottom", ha="right")
-    ax.text(-7.0, len(sar) - 0.30, "−7.0 threshold", color="#666666", fontsize=5.6,
-            va="bottom", ha="center")
+    # both reference labels at the top, on opposite sides of their lines, so they
+    # cannot collide with each other or with the bottom-row heptabarbital value
+    ax.text(biotin + 0.06, -0.95, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
+            fontsize=5.8, va="bottom", ha="left")
+    ax.text(-7.06, -0.95, "−7.0 threshold", color="#666666", fontsize=5.6,
+            va="bottom", ha="right")
     for i, v in enumerate(vals):
         ax.text(v - 0.07, i, f"{v:.2f}", va="center", ha="right", fontsize=5.8)
     ax.set_yticks(y)
     ax.set_yticklabels([n.capitalize() for n in sar["name"]], fontsize=6)
     ax.invert_yaxis()
+    ax.set_ylim(len(sar) - 0.5, -1.35)  # headroom above row 0 for the reference labels
     ax.set_xlabel("docking ΔG (kcal/mol)", fontsize=7)
     ax.set_xlim(-9.0, 0.4)
     ax.set_title("R4 chembl_ml_screen · AF2 · Na⁺-free · meeko partial charges",
@@ -163,11 +168,11 @@ def panel_c(fig, spec):
     for n in RDF_ORDER:
         r, g = np.loadtxt(os.path.join(MEM, n, "analysis", "rdf_Na_ligandHeavy.csv"),
                           delimiter=",", skiprows=1).T
-        axg.plot(r, g, color=RDF_COL[n], lw=1.1, label=RDF_LBL[n])
+        axg.plot(r, g, color=RDF_COL[n], ls=RDF_LS[n], lw=1.1, label=RDF_LBL[n])
         rp, hp, cp = np.loadtxt(os.path.join(MEM, n, "analysis",
                                              "rdf_funcNa_proteinON.csv"),
                                 delimiter=",", skiprows=1).T
-        axn.plot(rp, cp, color=RDF_COL[n], lw=1.1)
+        axn.plot(rp, cp, color=RDF_COL[n], ls=RDF_LS[n], lw=1.1)
         n32[n] = cp[np.argmin(abs(rp - 3.2))]
         nd = pd.read_csv(os.path.join(MEM, n, "analysis", "na_ligand_dist.csv"))
         mins[n] = nd["Na0_min_A"].min()
@@ -205,9 +210,10 @@ def panel_d(fig, spec):
     drifts = []
     for n in RDF_ORDER:
         r = pd.read_csv(os.path.join(MEM, n, "analysis", "rmsd_ligand.csv"))
-        axr.plot(r["ns"], r["rmsd_A"], color=RDF_COL[n], lw=1.0, label=RDF_LBL[n])
+        axr.plot(r["ns"], r["rmsd_A"], color=RDF_COL[n], ls=RDF_LS[n], lw=1.0,
+                 label=RDF_LBL[n])
         t = pd.read_csv(os.path.join(MEM, n, "analysis", "membrane_thickness.csv"))
-        axt.plot(t["ns"], t["thickness_A"], color=RDF_COL[n], lw=1.0)
+        axt.plot(t["ns"], t["thickness_A"], color=RDF_COL[n], ls=RDF_LS[n], lw=1.0)
         d = pd.read_csv(os.path.join(MEM, n, "analysis", "ligand_drift.csv"))
         drifts.append(d["drift_A"].mean())
     axr.set_xlim(0, 100)
@@ -217,7 +223,7 @@ def panel_d(fig, spec):
     dhi = np.ceil(max(drifts) * 10) / 10
     axr.text(2, 1.45, f"drift {dlo:.1f}–{dhi:.1f} Å", fontsize=5.6,
              color="#555555", va="top")
-    axr.tick_params(labelbottom=False)
+    axr.tick_params(labelbottom=True, labelsize=6)  # numbered time axis, no orphan ticks
     style_axis(axr)
     axt.set_xlim(0, 100)
     axt.set_ylim(35, 45)

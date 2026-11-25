@@ -4,7 +4,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matplotlib.pyplot as plt
-from fig_style import apply_style, save_pub, rendered_floor, COLUMN_MM
+from fig_style import (PALETTE, CMAP, apply_style, rendered_floor, save_pub,  # noqa: E402
+                       COLUMN_MM)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGS = os.path.join(ROOT, "npj_submission", "figures")
@@ -139,4 +140,45 @@ assert "−8.17" in items and "-8.17" not in items, \
     "a standalone negative label must still be normalised"
 assert "phenobarbital −8.30" in items, "annotate() negative not normalised"
 print("minus normalised incl. standalone labels; nomenclature, ranges, names untouched  OK")
+
+# 11. a legend printed over the bars is refused; the same legend outside is not
+fig9, ax9 = plt.subplots(figsize=(COLUMN_MM / 25.4, 60 / 25.4))
+ax9.bar(["GLU91", "GLN277", "TYR271", "PHE79"], [8, 6, 4, 2], color=PALETTE["red"])
+ax9.legend(["hotspot residue"], loc="upper left", fontsize=6)
+try:
+    save_pub(fig9, os.path.join(T, "gate_legend_over"), formats=("pdf",))
+except RuntimeError as e:
+    print(f"legend over bars refused: {str(e)[:95]}...")
+else:
+    raise AssertionError("a legend sitting on top of the bars should be refused")
+
+ax9.legend(["hotspot residue"], loc="upper left", bbox_to_anchor=(1.02, 1.0),
+           fontsize=6)
+save_pub(fig9, os.path.join(T, "gate_legend_out"), formats=("pdf",))
+print("same legend moved outside the axes accepted  OK")
+
+# 12. a heatmap's in-cell numbers are NOT a collision (the trap that killed the
+#     earlier coverage-based heuristics)
+fig10, ax10 = plt.subplots(figsize=(COLUMN_MM / 25.4, 60 / 25.4))
+ax10.pcolormesh([[0.1, 0.9], [0.4, 0.7]], cmap=CMAP)
+for (i, j), v in {(0, 0): "0.1", (0, 1): "0.9", (1, 0): "0.4", (1, 1): "0.7"}.items():
+    ax10.text(j + 0.5, i + 0.5, v, ha="center", va="center", fontsize=6)
+save_pub(fig10, os.path.join(T, "gate_heatmap_cells"), formats=("pdf",))
+print("in-cell heatmap annotations accepted (QuadMesh is not 'data' here)  OK")
+
+# 13. a plain-text stats block declared via clear_of is caught
+fig11, ax11 = plt.subplots(figsize=(COLUMN_MM / 25.4, 60 / 25.4))
+ax11.hist([0.0] * 50 + [-0.5] * 5, bins=20, color=PALETTE["blue"])
+# the 50 zeros pile into the rightmost bin, so that is the tall bar to sit on
+stats = ax11.text(0.80, 0.50, "n=1150  mean +0.015", transform=ax11.transAxes, fontsize=6)
+try:
+    save_pub(fig11, os.path.join(T, "gate_stats"), formats=("pdf",), clear_of=[stats])
+except RuntimeError as e:
+    print(f"declared stats block over bars refused: {str(e)[:88]}...")
+else:
+    raise AssertionError("clear_of text over the tallest bar should be refused")
+stats.set_transform(ax11.transAxes)
+stats.set_position((1.02, 0.95))
+save_pub(fig11, os.path.join(T, "gate_stats_out"), formats=("pdf",), clear_of=[stats])
+print("same block moved clear accepted  OK")
 print("\nALL GATE CHECKS PASS")

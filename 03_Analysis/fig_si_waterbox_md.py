@@ -62,7 +62,7 @@ for ax, c in zip(axes, ["BIOTIN", "ESKETAMINE"]):
                [r[k] for r in res], 0.25, color=color, hatch=hatch,
                edgecolor="white", lw=0.3, label=lab)
     ax.set_xticks(x)
-    ax.set_xticklabels(names, fontsize=5.5, rotation=45, ha="right")
+    ax.set_xticklabels(names, fontsize=5.5, rotation=90, ha="center")
     ax.set_ylabel("ΔE (kJ/mol)" if c == "BIOTIN" else None)
     ax.set_title(f"{c.title()} — top 12 pocket residues", fontsize=7)
     ax.axhline(0, color="k", lw=0.5)
@@ -126,7 +126,7 @@ for ci in range(len(COMPS)):
         if hb[ci, ri]:
             ax.plot(ri, ci, marker="*", ls="none", ms=7, mfc="white", mec="k", mew=0.5)
 ax.set_xticks(range(len(labels)))
-ax.set_xticklabels(labels, fontsize=5.5, rotation=60, ha="right")
+ax.set_xticklabels(labels, fontsize=5.5, rotation=90, ha="center")
 ax.set_yticks(range(len(COMPS)))
 ax.set_yticklabels([SHORT[c] for c in COMPS], fontsize=6)
 ax.set_xlabel("Pocket residue")

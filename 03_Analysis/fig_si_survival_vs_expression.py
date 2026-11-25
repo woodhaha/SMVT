@@ -45,9 +45,38 @@ ax1.scatter(nsig.med, nsig.hr, s=34, facecolor="white", edgecolor=PALETTE["gray"
             linewidths=0.8, label=f"Not significant (n={len(nsig)})")
 ax1.scatter(sig.med, sig.hr, s=48, marker="D", color=PALETTE["blue"], edgecolors="k",
             linewidths=0.4, label=f"FDR q < 0.05 (n={len(sig)})")
-for _, r in df.iterrows():
-    ax1.annotate(r.c, (r.med, r.hr), fontsize=5.5, alpha=0.8,
-                 textcoords="offset points", xytext=(3, 3))
+# greedy label repulsion: CHOL/OV and the LGG-KIRP-MESO cluster overlapped at
+# 72% (audit_text_overlaps). Labels move by nudge only - no type below 5 pt.
+texts = [ax1.text(r.med + 0.025, r.hr * 1.02, r.c, fontsize=5.5, alpha=0.9,
+                  va="bottom", ha="left")
+         for _, r in df.iterrows()]
+fig.canvas.draw()
+rend = fig.canvas.get_renderer()
+pts_disp = [ax1.transData.transform((m, h)) for m, h in zip(df.med, df.hr)]
+for _ in range(250):
+    boxes = [t.get_window_extent(rend) for t in texts]
+    delta = [[0.0, 0.0] for _ in texts]
+    hit = False
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            if boxes[i].overlaps(boxes[j]):
+                hit = True
+                hi_i = boxes[i].y1 >= boxes[j].y1
+                delta[i][1] += 3 if hi_i else -3
+                delta[j][1] += -3 if hi_i else 3
+    for i, b in enumerate(boxes):
+        for p in pts_disp:
+            if b.x0 - 1 <= p[0] <= b.x1 + 1 and b.y0 - 1 <= p[1] <= b.y1 + 1:
+                hit = True
+                delta[i][1] += 3 if b.y0 >= p[1] else -3
+    if not hit:
+        break
+    for t, d in zip(texts, delta):
+        if d == [0.0, 0.0]:
+            continue
+        xy = ax1.transData.inverted().transform(
+            ax1.transData.transform(t.get_position()) + d)
+        t.set_position(xy)
 ax1.set_yscale("log")
 # log minor ticks otherwise draw lone '0'/'1' glyphs at 0.7x the tick size (4.9 pt)
 ax1.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())

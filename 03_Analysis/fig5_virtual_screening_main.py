@@ -96,10 +96,10 @@ def panel_a(ax, df, biotin, n_excluded):
     ax.axvline(biotin, color=PALETTE["blue"], ls=":", lw=1.0)
     ax.set_xlim(-9.3, -5.2)
     ax.set_ylim(-2.6, 0.9)
-    ax.text(biotin, 0.82, f"biotin {biotin:.2f}", color=PALETTE["blue"], fontsize=5.6,
-            va="top", ha="center")
-    ax.text(-7.0, -2.5, "−7.0", color="#777777", fontsize=5.4, va="bottom",
-            ha="center")
+    ax.text(biotin - 0.06, -0.8, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
+            fontsize=5.6, va="center", ha="right", rotation=90)
+    ax.text(-7.06, -0.8, "−7.0 threshold", color="#777777", fontsize=5.4,
+            va="center", ha="right", rotation=90)
     ax.set_xlabel("docking ΔG (kcal/mol)", fontsize=7)
     ax.set_ylabel("per-round Z-score", fontsize=7)
     ax.legend(fontsize=5.6, loc="upper left", ncol=2, frameon=False,
@@ -144,7 +144,7 @@ def panel_b(ax, df):
                         arrowprops=dict(arrowstyle="-", lw=0.5, color="#888888"))
     ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]:.0%})", fontsize=7)
     ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]:.0%})", fontsize=7)
-    ax.legend(fontsize=6, loc="upper right", frameon=False, markerscale=1.0)
+    ax.legend(fontsize=6, loc="lower right", frameon=False, markerscale=1.0)
     style_axis(ax)
     plabel(ax, "b", x=-0.10, y=1.06)
 
@@ -157,7 +157,7 @@ def panel_c(ax, df, biotin):
                    edgecolor="black", linewidth=0.35, height=0.68, zorder=3)
     ax.axvline(biotin, color=PALETTE["blue"], ls=":", lw=1.0, zorder=2)
     ax.axvline(0, color="#888888", lw=0.5, zorder=2)
-    ax.text(biotin, len(top) - 0.35, f"biotin {biotin:.2f}", color=PALETTE["blue"],
+    ax.text(biotin, len(top) - 0.35, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
             fontsize=5.8, va="bottom", ha="center")
     for i, (_, row) in enumerate(top.iterrows()):
         v = row["best_affinity"]
@@ -172,15 +172,19 @@ def panel_c(ax, df, biotin):
     ax.set_xlim(-9.0, 3.7)
     ax.text(0.25, len(top) - 0.35, "clinical use", fontsize=5.8, color="#333333",
             va="bottom", ha="left", style="italic")
+    # decode the bar-colour split standalone (hit level; thresholds defined in a)
+    ax.set_title("top-20 by ΔG · bar colour = hit level: navy L1 strong, blue L2 moderate, "
+                 "green L3 absolute", fontsize=6.0, fontweight="normal",
+                 color="#333333", pad=3)
     style_axis(ax)
-    plabel(ax, "c", x=-0.10, y=1.04)
+    plabel(ax, "c", x=-0.10, y=1.12)
 
 
 def main():
     df = load()
     master = pd.read_csv(os.path.join(ROOT, "03_Analysis", "outputs",
                                       "screening_master_results.csv"))
-    biotin = float(master.loc[master["name"] == "Biotin", "best_affinity"].iloc[0])
+    biotin = float(master.loc[master["name"] == "BIOTIN", "best_affinity"].iloc[0])  # R4 charged
     n_total = int(master["best_affinity"].notna().sum())
     n_excluded = n_total - len(df)
     print(f"{n_total} rows -> {len(df)} valid docks ({n_excluded} failed excluded); "

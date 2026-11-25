@@ -57,11 +57,12 @@ for i, (ax, fn) in enumerate(zip(axes, TOPN)):
     add_panel_label(ax, "abc"[i], x=-0.105, y=1.12)
 axes[0].set_xlabel(None)
 axes[1].set_xlabel(None)
-# the circularity caveat the manuscript itself states (line 268)
-axes[0].text(0.99, 0.02, "Network seeded from SLC5A6: functional coherence, "
-                        "not independent confirmation.",
-             transform=axes[0].transAxes, ha="right", va="bottom", fontsize=6,
-             style="italic", color="#444",
+# the circularity caveat the manuscript itself states (line 268). Panel c's
+# blocked range is 16 vs bars <=3.5 at the foot, so a two-line note sits in
+# dead space; on panel a it collided with the last "n=3" (audit pair at 83%).
+axes[2].text(0.99, 0.02, "Network seeded from SLC5A6:\nfunctional coherence, not independent confirmation.",
+             transform=axes[2].transAxes, ha="right", va="bottom", fontsize=6,
+             style="italic", color="#444", linespacing=1.3,
              bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.85))
 
 files = save_pub(fig, "FigS3_SMVT_enrichment", outdir=OUT_FIGS, panels=3)

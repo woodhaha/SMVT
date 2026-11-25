@@ -152,6 +152,95 @@ def normalize_minus(fig):
     return n
 
 
+def _data_artists(ax):
+    """Artists that carry the measurement: bars, curves, scatter markers.
+
+    Deliberately excludes QuadMesh / contour collections and the axes background,
+    because a heatmap's in-cell numbers and a landscape's title sit ON those by
+    design - the two earlier attempts at this check failed by counting them.
+    """
+    from matplotlib.collections import Collection, QuadMesh
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Rectangle
+
+    out = []
+    for c in ax.collections:
+        if isinstance(c, QuadMesh) or c.__class__.__name__ in ("ContourSet", "PolyCollection"):
+            continue
+        if isinstance(c, Collection):
+            out.append(c)
+    for ln in ax.lines:
+        if isinstance(ln, Line2D) and len(getattr(ln, "_xdata", [])) > 1:
+            out.append(ln)
+    for pt in ax.patches:
+        if pt is ax.patch or not isinstance(pt, Rectangle):
+            continue
+        if pt.get_width() <= 0 or pt.get_height() <= 0:
+            continue
+        out.append(pt)
+    return out
+
+
+def overlay_collisions(fig, threshold=0.15, clear_of=()):
+    """[(what, where, fraction)] for legends/bbox annotations overlapping data artists.
+
+    `clear_of` lets a script nominate plain-text blocks (a stats box drawn without a
+    bbox patch is invisible to this otherwise, and those are exactly the blocks the
+    2026-11-26 visual pass found printed over the tallest bars).
+    """
+    import matplotlib.text as mtext
+
+    # constrained_layout only resolves at draw time; measuring before it means the
+    # legend's extent is the pre-layout one and a legend that savefig will move outside
+    # the axes gets reported as sitting on the bars.
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+
+    boxes = []
+    for ax in fig.axes:
+        leg = ax.get_legend()
+        if leg is not None:
+            boxes.append((f"legend on {ax.get_label() or 'axes'}", leg))
+        for t in ax.texts:
+            if not isinstance(t, mtext.Text) or not t.get_text().strip():
+                continue
+            has_bbox = t.get_bbox_patch() is not None
+            is_annotation = t.__class__.__name__ == "Annotation"
+            if has_bbox or is_annotation or any(t is c for c in clear_of):
+                boxes.append((t.get_text()[:30], t))
+        for a in getattr(ax, "annotations", []):
+            if a.get_text().strip():
+                boxes.append((a.get_text()[:30], a))
+
+    hits = []
+    for what, obj in boxes:
+        try:
+            ob = obj.get_window_extent(renderer=renderer)
+        except Exception:
+            continue
+        for ax in fig.axes:
+            for art in _data_artists(ax):
+                try:
+                    ab = art.get_window_extent(renderer=renderer)
+                except Exception:
+                    continue
+                if ab is None or ab.width <= 0 or ab.height <= 0:
+                    continue
+                x0, x1 = max(ob.x0, ab.x0), min(ob.x1, ab.x1)
+                y0, y1 = max(ob.y0, ab.y0), min(ob.y1, ab.y1)
+                if x1 <= x0 or y1 <= y0:
+                    continue
+                # denominator is the OVERLAY's area, not the artist's. Measuring
+                # against the artist made a legend sitting on the top of the tallest
+                # bar read as 3% coverage and pass - which is precisely the case this
+                # check exists to catch. The question is "how much of my legend is on
+                # data", not "how much of the bar is covered".
+                frac = (x1 - x0) * (y1 - y0) / max(ob.width * ob.height, 1e-9)
+                if frac >= threshold:
+                    hits.append((what, f"{type(art).__name__}", round(frac, 2)))
+    return hits
+
+
 def _pdf_page1(pdf_path):
     """(width_mm, [(text, size_pt), ...]) of the first page, from the written file."""
     import fitz  # pymupdf
@@ -209,7 +298,8 @@ def rendered_panels(pdf_path):
 
 def save_pub(fig, stem, outdir=None, formats=("pdf", "svg", "png", "tiff"),
              preview_dpi=300, line_art_dpi=600, floor=MIN_FONT,
-             target_mm=COLUMN_MM, width_tol=2.0, strict=True, panels=None):
+             target_mm=COLUMN_MM, width_tol=2.0, strict=True, panels=None,
+             clear_of=(), overlay_tol=0.15):
     """Write the vector masters + raster required by Nature Portfolio venues.
 
     pdf  : vector, embedded TrueType (text stays editable/selectable)
@@ -227,6 +317,17 @@ def save_pub(fig, stem, outdir=None, formats=("pdf", "svg", "png", "tiff"),
     if outdir:
         os.makedirs(outdir, exist_ok=True)
         stem = os.path.join(outdir, os.path.basename(stem))
+    hits = overlay_collisions(fig, threshold=overlay_tol, clear_of=clear_of)
+    if hits:
+        detail = "; ".join(f"{w!r} over {k} ({f:.0%})" for w, k, f in hits[:4])
+        msg = (f"save_pub refused {os.path.basename(stem)}: a legend or annotation "
+               f"prints over the data - {detail}. Move it to dead space, place it "
+               f"outside the axes, or pass clear_of=[the text artists] if a plain-text "
+               f"block is meant to sit over the plot.")
+        if strict:
+            raise RuntimeError(msg)
+        print("[fig_style] WARNING " + msg)
+
     normalize_minus(fig)
     written = []
     for ext in formats:

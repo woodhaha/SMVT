@@ -67,7 +67,8 @@ if not rmsd_csv.exists():
 t, r = np.loadtxt(rmsd_csv, delimiter=",", skiprows=1).T
 
 fig = plt.figure(figsize=(COLUMN, 148 * MM))
-gs = fig.add_gridspec(2, 1, height_ratios=[1.35, 1.0])
+# hspace keeps the 3D pane's "X (Å)" label clear of panel b's title (audit pair)
+gs = fig.add_gridspec(2, 1, height_ratios=[1.35, 1.0], hspace=0.55)
 ax3 = fig.add_subplot(gs[0], projection="3d")
 for xyz, s, col, mk, name in [(pb, sb, PALETTE["green"], "s", "Biotin"),
                               (p5, s5, PALETTE["red"], "o", "5-HTP")]:

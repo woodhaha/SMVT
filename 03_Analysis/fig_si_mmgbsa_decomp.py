@@ -43,10 +43,14 @@ ax.bar(x, clj, w, color=PALETTE["blue"], edgecolor="white", lw=0.3,
        label="Coulomb + van der Waals")
 ax.bar(x + w, gb, w, color=PALETTE["red"], hatch="..", edgecolor="white", lw=0.3,
        label="GB polar desolvation")
+# minus signs as U+2212 to match the tick formatter (audit flags the mix)
+def mn(s):
+    return s.replace("-", "−")
+
 for xi, v in zip(x - w, dg):
-    ax.text(xi, v - 7, f"{v:.1f}", ha="center", fontsize=6, fontweight="bold")
+    ax.text(xi, v - 7, mn(f"{v:.1f}"), ha="center", fontsize=6, fontweight="bold")
 for xi, v in zip(x, clj):
-    ax.text(xi, v + 5, f"{v:.0f}", ha="center", fontsize=6, color="white", fontweight="bold")
+    ax.text(xi, v + 5, mn(f"{v:.0f}"), ha="center", fontsize=6, color="white", fontweight="bold")
 for xi, v in zip(x + w, gb):
     ax.text(xi, v - 8, f"+{v:.0f}", ha="center", fontsize=6, color="white", fontweight="bold")
 ax.axhline(0, color="k", lw=0.5)

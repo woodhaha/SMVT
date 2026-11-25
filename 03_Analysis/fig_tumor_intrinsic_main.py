@@ -205,12 +205,15 @@ axd.set_yticklabels([s.replace("GSM8443", "").replace("_PDAC-", " PDAC-")
                      for s in w.index], fontsize=6)
 axd.tick_params(axis="y", length=0)
 axd.set_xlim(0, 12.5)
+# dead band below the five rows: the statistics box lives there, never over a
+# data row (it previously covered PDAC-p1, the non-replication's first row)
+axd.set_ylim(5.6, -0.5)
 axd.set_xlabel("% spots SLC5A6+", fontsize=7)
-axd.legend(fontsize=6, loc="lower right", handlelength=1.0)
-axd.text(0.03, 0.97, f"epithelial {w.epithelial.mean():.1f}% vs stromal "
+axd.legend(fontsize=6, loc="upper right", handlelength=1.0)
+axd.text(0.02, 0.015, f"epithelial {w.epithelial.mean():.1f}% vs stromal "
          f"{w.stromal.mean():.1f}%\ntwo-sided Mann–Whitney p = {p2s:.3f} (n.s.)\n"
          "no matched normal tissue",
-         transform=axd.transAxes, fontsize=6, va="top",
+         transform=axd.transAxes, fontsize=6, va="bottom",
          bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", lw=0.4))
 axd.set_title("Visium PDAC: does not replicate", loc="left", fontsize=7)
 add_panel_label(axd, "d", x=-0.22, y=1.06)
