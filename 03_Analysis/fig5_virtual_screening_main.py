@@ -185,8 +185,8 @@ def panel_c(ax, df, biotin):
             fontsize=5.8, va="bottom", ha="center")
     for i, (_, row) in enumerate(top.iterrows()):
         v = row["best_affinity"]
-        ax.text(v - 0.05, i, f"{v:.2f} {row['hit_level'][:2]}", va="center",
-                ha="right", fontsize=5.8)
+        ax.text(v + 0.10, i, f"{v:.2f} {row['hit_level'][:2]}", va="center",
+                ha="left", fontsize=5.8, color="white")
         tag = CLINICAL.get(row["name"], "")
         if tag:
             ax.text(0.25, i, tag, va="center", ha="left", fontsize=5.8,
