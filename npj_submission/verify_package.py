@@ -170,6 +170,25 @@ for can, body in _rows:
 check(f"every Table 2 cell matches the deposited survival csvs ({len(_rows)} rows)",
       bool(_rows) and len(_rows) == 6 and not bad_cells, "; ".join(bad_cells[:8]))
 
+# The survival figures read the csv at render time, so a regenerated csv with an
+# unre-rendered master is invisible to every other check (this is the same class as the
+# stale "423 valid docks" note above). Expectations are computed FROM the csv, never
+# hardcoded, so the check cannot go stale the way the values it guards did.
+try:
+    import fitz as _fz
+    _sigq = [f"{v:.1e}" for v in sv[sv.q < 0.05].sort_values("q").q]
+    _t1 = _fz.open(os.path.join(FIGDIR, "FigS1_SMVT_survival.pdf"))[0].get_text()
+    _miss = [q for q in _sigq if q not in _t1]
+    check(f"Fig. S1 prints the csv's own q values ({len(_sigq)})", not _miss,
+          f"missing {_miss} - re-run fig_si_survival.py")
+    _t13 = _fz.open(os.path.join(FIGDIR, "FigS13_SMVT_survival_vs_expression.pdf"))[0].get_text()
+    _nsig = int((sv.q >= 0.05).sum())
+    check(f"Fig. S13 population matches the csv (6 significant / {_nsig} not)",
+          f"(n={_nsig})" in _t13 and "(n=6)" in _t13 and "n=24" not in _t13,
+          "re-run fig_si_survival_vs_expression.py")
+except ImportError:
+    check("survival figure render cross-check ran", False, "pymupdf unavailable, NOT CHECKED")
+
 cp = pd.read_csv(os.path.join(DATA, "cancer_cptac_axis.tsv"), sep="\t")
 cp["pval_adj"] = cp.pval_adj.astype(float); cp["logFC"] = cp.logFC.astype(float)
 slc = cp[cp.Gene == "ENSG00000138074"]

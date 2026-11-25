@@ -84,7 +84,9 @@ for i, abbrev in enumerate(sig.cancer):
         ax=ax, color=PALETTE["blue"], lw=1.3, ls="--", ci_show=False)
     lr = logrank_test(hi["OS"], lo["OS"], event_observed_A=hi["OS_status"], event_observed_B=lo["OS_status"])
     # keep the second title line inside the ~25 mm panel width
-    ax.set_title(f"{abbrev} (n={len(m)})\nHR {r.hr:.1f} · q {r.q:.0e}", fontsize=6.5)
+    # .1e, not .0e: panel b and Table 2 both print KIRC's q as 1.4e-04, and a 1 s.f.
+    # title rounded it to 1e-04, so the same figure disagreed with itself.
+    ax.set_title(f"{abbrev} (n={len(m)})\nHR {r.hr:.1f} · q {r.q:.1e}", fontsize=6.5)
     ax.set_xlabel("Months")
     ax.set_ylabel("Overall survival" if i % 3 == 0 else None)
     ax.set_ylim(0, 1.05)
