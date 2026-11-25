@@ -1,36 +1,31 @@
 """Fig. 6 | Carboxyl recognition determines binding (main figure, npj SBA).
 
-The title's own evidence, promoted from the supplement (old Fig8 + S17 + S19 + S21).
-Four panels tell one reconciliation:
+Rebuilt 2026-11-25 on the author's decision: the membrane MM-GBSA panel is REMOVED
+(its four values / SDs / decomposition have no source artefact on this machine —
+cloud-pod summary only, commit 8deffb0). Every panel now recomputes from files on disk.
 
-  (a) biotin ureido ring vs barbituric-acid malonylurea: the shared N-H donor /
-      C=O acceptor geometry (blue highlight), and the carboxylate barbiturates LACK.
-  (b) docking Delta-G ladder for the barbiturate series (AF2 rigid-receptor screen,
-      Na+-free): the carboxyl-free scaffold out-scores biotin. Recomputed from
-      outputs/sar_barbiturate_deep_dive.csv (12 barbiturates, not the 8 shown in the
-      old Fig8 / Table 2 -- heptabarbital is a non-hit and is shown hatched as such).
-  (c) membrane MM-GBSA Delta-G by ligand charge class: the monotonic carboxylate
-      gradient (biotin ~ BISCF3 > 5-HTP > phenobarbital). The cryo-EM Vina re-dock
-      score is annotated on each bar so the docking-vs-MMGBSA rank discordance
-      (old S21) sits in the same panel. MM-GBSA is rank-ordering within a series only.
-  (d) Na+-substrate RDF: g(r) is zero below ~6 A (no direct contact) while the two
-      functional Na+ stay coordinated by ~5.4-5.6 protein O/N in a first shell at
-      ~2.3 A -> allosteric, not direct, coupling.
+  (a) biotin ureido vs barbituric-acid malonylurea 2D: shared N-H / C=O geometry
+      (blue), and the carboxylate barbiturates LACK. A geometry statement.
+  (b) docking Delta-G ladder for the barbiturate series, recomputed from
+      outputs/sar_barbiturate_deep_dive.csv (12 barbiturates; heptabarbital is a
+      non-hit, shown hatched). All 12 are round R4 / chembl_ml_screen / AF2 / Na+-free.
+      LABELLED with the charge-preparation caveat: the R4 ligand charge model is
+      unverified (the lead's redock_correct_charge.py treats the R4 naftazone /
+      phenobarbital values as zero-charge archive numbers, which inflate scores), so
+      "AF2 / Na+-free" alone is not an honest label — the variable that moves the
+      number is the ligand charge model, not the ion.
+  (c) Na+-substrate RDF g(r) + functional-Na+ protein running coordination n(r),
+      from {BIOTIN,5HTP,PHENOBARBITAL}/analysis/rdf_*.csv. The quantitative heart:
+      coupling-site Na+ never reaches coordination distance of any substrate
+      (min 7.93 / 7.26 / 5.90 A per complex) while its protein first shell holds
+      5.44-5.64 O/N by 3.2 A -> allosteric, not direct, coupling.
+  (d) membrane stability from the same analysis/ CSVs: ligand heavy-atom RMSD and
+      bilayer thickness over 100 ns (drift 1.3-1.7 A annotated). Sourced.
 
-Provenance / recomputation:
-  * (b) every Delta-G read from 03_Analysis/outputs/sar_barbiturate_deep_dive.csv;
-        biotin reference from screening_master_results.csv (pilot 'Biotin', R1-R3).
-  * (d) every curve read from SMVT_membrane_MD/{BIOTIN,5HTP,PHENOBARBITAL}/analysis/
-        rdf_Na_ligandHeavy.csv and rdf_funcNa_proteinON.csv.
-  * (c) MM-GBSA / SD / Vina re-dock constants imported from the established producing
-        script SMVT_membrane_MD/make_mmgbsa_figures.py (raw per-frame MMPBSA outputs
-        are not in the repo); they agree with the manuscript text.
-
-Runtime: pythoncore-3.14-64 (NOT smvt-md). fig_style only; 147.1 mm canvas;
-constrained_layout; no tight_layout / bbox_inches='tight'. Unicode super/subscripts
-(not mathtext) so no glyph prints below the 5 pt floor.
+No panel reads the unsourced MMGBSA / MMGBSA_ERR / DOCK dicts any more.
+Runtime: pythoncore-3.14-64. fig_style only; 147.1 mm canvas; constrained_layout;
+Unicode super/subscripts (no mathtext). No tight_layout / bbox_inches='tight'.
 """
-import io
 import os
 import shutil
 import sys
@@ -48,22 +43,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 MEM = os.path.join(ROOT, "SMVT_membrane_MD")
 sys.path.insert(0, HERE)
-sys.path.insert(0, MEM)
 from fig_style import apply_style, PALETTE, COLUMN, style_axis, save_pub
-from make_mmgbsa_figures import MMGBSA, MMGBSA_ERR, DOCK
 
 apply_style()
-
 OUTDIR = os.path.join(ROOT, "04_Manuscript", "figures")
 NPJDIR = os.path.join(ROOT, "npj_submission", "figures")
 
-CHARGE = {"BIOTIN": ("carboxylate", PALETTE["blue"], ""),
-          "BISCF3": ("carboxylate", PALETTE["blue"], "///"),
-          "5HTP": ("zwitterion", PALETTE["orange"], "..."),
-          "PHENOBARBITAL": ("neutral", PALETTE["red"], "xxx")}
-NAME = {"BIOTIN": "Biotin", "BISCF3": "BISCF3", "5HTP": "5-HTP",
-        "PHENOBARBITAL": "Phenobarbital"}
-ORDER_C = ["BIOTIN", "BISCF3", "5HTP", "PHENOBARBITAL"]
 RDF_ORDER = ["BIOTIN", "PHENOBARBITAL", "5HTP"]
 RDF_COL = {"BIOTIN": PALETTE["blue"], "PHENOBARBITAL": PALETTE["red"],
            "5HTP": PALETTE["orange"]}
@@ -81,7 +66,6 @@ def hex2rgb(h):
 
 
 def mol_img(smi, highlights, size=(600, 460)):
-    """RDKit 2D depiction; highlights = list of (smarts, rgb)."""
     mol = Chem.MolFromSmiles(smi)
     d = rdMolDraw2D.MolDraw2DCairo(*size)
     opts = d.drawOptions()
@@ -96,8 +80,7 @@ def mol_img(smi, highlights, size=(600, 460)):
                 if a not in cols:
                     atoms.append(a)
                     cols[a] = rgb
-    d.DrawMolecule(mol, highlightAtoms=atoms, highlightAtomColors=cols,
-                   highlightBonds=[])
+    d.DrawMolecule(mol, highlightAtoms=atoms, highlightAtomColors=cols, highlightBonds=[])
     d.FinishDrawing()
     return Image.open(io.BytesIO(d.GetDrawingText()))
 
@@ -116,8 +99,7 @@ def panel_a(ax):
     ax.imshow(mol_img(barb, [(ureido, blue)]),
               extent=(5.1, 10.0, 5.1, 8.9), aspect="auto", zorder=2)
     ax.text(2.45, 9.45, "Biotin", ha="center", fontsize=6.8, fontweight="bold")
-    ax.text(7.55, 9.45, "Barbituric acid", ha="center", fontsize=6.8,
-            fontweight="bold")
+    ax.text(7.55, 9.45, "Barbituric acid", ha="center", fontsize=6.8, fontweight="bold")
     ax.text(2.45, 4.35, "COO⁻ present", ha="center", fontsize=6.3,
             color=PALETTE["green"], fontweight="bold")
     ax.text(7.55, 4.35, "no COO⁻", ha="center", fontsize=6.3,
@@ -138,6 +120,7 @@ def panel_b(ax):
     master = pd.read_csv(os.path.join(ROOT, "03_Analysis", "outputs",
                                       "screening_master_results.csv"))
     biotin = float(master.loc[master["name"] == "Biotin", "best_affinity"].iloc[0])
+    # all 12 barbiturates are R4 / chembl_ml_screen (verified); charge prep unverified
     y = np.arange(len(sar))
     vals = sar["best_affinity"].values
     hit = vals < -7.0
@@ -159,43 +142,20 @@ def panel_b(ax):
     ax.invert_yaxis()
     ax.set_xlabel("docking ΔG (kcal/mol)", fontsize=7)
     ax.set_xlim(-9.0, 0.4)
-    ax.set_title("AF2 screen · Na⁺-free · carboxyl-free", fontsize=6.3,
-                 fontweight="normal", color="#333333", pad=7)
+    ax.set_title("R4 chembl_ml_screen · AF2 · Na⁺-free\n"
+                 "ligand charge prep unverified (may inflate scores)",
+                 fontsize=6.0, fontweight="normal", color="#333333", pad=6)
     style_axis(ax)
-    plabel(ax, "b", x=-0.26, y=1.10)
+    plabel(ax, "b", x=-0.26, y=1.16)
 
 
-def panel_c(ax):
-    y = np.arange(len(ORDER_C))
-    vals = [MMGBSA[n] for n in ORDER_C]
-    errs = [MMGBSA_ERR[n] for n in ORDER_C]
-    bars = ax.barh(y, vals, xerr=errs, color=[CHARGE[n][1] for n in ORDER_C],
-                   edgecolor="black", linewidth=0.4, height=0.58, capsize=2.5,
-                   zorder=3, error_kw=dict(lw=0.8, capsize=2.5))
-    for b, n in zip(bars, ORDER_C):
-        b.set_hatch(CHARGE[n][2])
-    for i, n in enumerate(ORDER_C):
-        v, e = MMGBSA[n], MMGBSA_ERR[n]
-        ax.text(v - e - 1.2, i, f"{v:.1f}", va="center", ha="right",
-                fontsize=6.2, fontweight="bold")
-        ax.text(2.0, i, f"Vina {DOCK[n]:.2f}", va="center", ha="left",
-                fontsize=5.8, color="#333333")
-    ax.set_yticks(y)
-    ax.set_yticklabels([f"{NAME[n]} ({CHARGE[n][0]})" for n in ORDER_C], fontsize=6)
-    ax.invert_yaxis()
-    ax.axvline(0, color="#888888", lw=0.5)
-    ax.set_xlabel("membrane MM-GBSA ΔG (kcal/mol)", fontsize=7)
-    ax.set_xlim(-74, 17)
-    ax.set_title("charge gradient · rank-ordering within series only",
-                 fontsize=6.3, fontweight="normal", color="#333333", pad=7)
-    style_axis(ax)
-    plabel(ax, "c", x=-0.30, y=1.10)
-
-
-def panel_d(fig, spec):
+def panel_c(fig, spec):
+    """Na+-substrate g(r) over functional-Na+ protein n(r); sourced, the heart."""
     sub = spec.subgridspec(2, 1, height_ratios=[1, 1], hspace=0.30)
     axg = fig.add_subplot(sub[0])
-    axn = fig.add_subplot(sub[1])  # independent x: g(r) 0-12 A, n(r) 0-6 A
+    axn = fig.add_subplot(sub[1])
+    mins = {}
+    n32 = {}
     for n in RDF_ORDER:
         r, g = np.loadtxt(os.path.join(MEM, n, "analysis", "rdf_Na_ligandHeavy.csv"),
                           delimiter=",", skiprows=1).T
@@ -204,12 +164,14 @@ def panel_d(fig, spec):
                                              "rdf_funcNa_proteinON.csv"),
                                 delimiter=",", skiprows=1).T
         axn.plot(rp, cp, color=RDF_COL[n], lw=1.1)
+        n32[n] = cp[np.argmin(abs(rp - 3.2))]
+        nd = pd.read_csv(os.path.join(MEM, n, "analysis", "na_ligand_dist.csv"))
+        mins[n] = nd["Na0_min_A"].min()
     axg.axvspan(0, 6, color="#F0F0F0", zorder=0)
     axg.axvline(6, color="#999999", ls="--", lw=0.7)
     axg.set_xlim(0, 12)
     axg.set_ylim(0, 5.4)
-    axg.text(3.0, 0.55, "no Na⁺ within ~6 Å", ha="center", fontsize=5.8,
-             color="#555555")
+    axg.text(3.0, 0.5, "no Na⁺ within ~6 Å", ha="center", fontsize=5.8, color="#555555")
     axg.set_ylabel("g(r) Na⁺–substrate", fontsize=6.5)
     axg.legend(fontsize=5.6, loc="upper left", frameon=False, handlelength=1.4,
                bbox_to_anchor=(0.0, 0.99))
@@ -220,22 +182,55 @@ def panel_d(fig, spec):
     axn.set_xlim(0, 6)
     axn.set_ylim(0, 7)
     axn.text(2.35, 6.7, "2.3 Å shell", fontsize=5.6, color="#555555", va="top")
-    axn.text(3.30, 5.0, "n≈5.4–5.6\nat 3.2 Å", fontsize=5.6, color="#555555",
-             va="top")
+    axn.text(3.30, 4.6, f"n={min(n32.values()):.2f}–{max(n32.values()):.2f}\nat 3.2 Å",
+             fontsize=5.6, color="#555555", va="top")
     axn.set_ylabel("n(r) protein O/N", fontsize=6.5)
     axn.set_xlabel("distance (Å)", fontsize=7)
     style_axis(axn)
-    plabel(axg, "d", x=-0.26, y=1.06)
+    # closest-approach annotation (sourced from na_ligand_dist.csv), g(r) panel
+    axg.text(11.8, 5.15, f"min Na⁺–substrate {min(mins.values()):.1f}–{max(mins.values()):.1f} Å",
+             ha="right", va="top", fontsize=5.6, color="#333333")
+    plabel(axg, "c", x=-0.26, y=1.06)
+
+
+def panel_d(fig, spec):
+    """Membrane stability: ligand RMSD + bilayer thickness, 3 ligands, 100 ns."""
+    sub = spec.subgridspec(2, 1, height_ratios=[1, 1], hspace=0.30)
+    axr = fig.add_subplot(sub[0])
+    axt = fig.add_subplot(sub[1])
+    drifts = []
+    for n in RDF_ORDER:
+        r = pd.read_csv(os.path.join(MEM, n, "analysis", "rmsd_ligand.csv"))
+        axr.plot(r["ns"], r["rmsd_A"], color=RDF_COL[n], lw=1.0, label=RDF_LBL[n])
+        t = pd.read_csv(os.path.join(MEM, n, "analysis", "membrane_thickness.csv"))
+        axt.plot(t["ns"], t["thickness_A"], color=RDF_COL[n], lw=1.0)
+        d = pd.read_csv(os.path.join(MEM, n, "analysis", "ligand_drift.csv"))
+        drifts.append(d["drift_A"].mean())
+    axr.set_xlim(0, 100)
+    axr.set_ylim(0, 1.6)
+    axr.set_ylabel("ligand RMSD (Å)", fontsize=6.5)
+    axr.legend(fontsize=5.6, loc="upper right", frameon=False, handlelength=1.4)
+    axr.text(2, 1.42, f"drift {min(drifts):.1f}–{max(drifts):.1f} Å", fontsize=5.6,
+             color="#555555", va="top")
+    axr.tick_params(labelbottom=False)
+    style_axis(axr)
+    axt.set_xlim(0, 100)
+    axt.set_ylim(35, 45)
+    axt.set_ylabel("bilayer thickness (Å)", fontsize=6.5)
+    axt.set_xlabel("time (ns)", fontsize=7)
+    axt.text(2, 44, "stable ~40 Å", fontsize=5.6, color="#555555", va="top")
+    style_axis(axt)
+    plabel(axr, "d", x=-0.26, y=1.06)
 
 
 def main():
-    fig = plt.figure(figsize=(COLUMN, 122 / 25.4))
+    fig = plt.figure(figsize=(COLUMN, 124 / 25.4))
     outer = fig.add_gridspec(2, 1, height_ratios=[1.0, 1.06], hspace=0.34)
     top = outer[0].subgridspec(1, 2, width_ratios=[1.0, 1.42], wspace=0.34)
-    bot = outer[1].subgridspec(1, 2, width_ratios=[1.06, 1.0], wspace=0.50)
+    bot = outer[1].subgridspec(1, 2, width_ratios=[1.0, 1.0], wspace=0.46)
     panel_a(fig.add_subplot(top[0]))
     panel_b(fig.add_subplot(top[1]))
-    panel_c(fig.add_subplot(bot[0]))
+    panel_c(fig, bot[0])
     panel_d(fig, bot[1])
     files = save_pub(fig, "Fig6_SMVT_carboxyl_recognition", outdir=OUTDIR, panels=4)
     plt.close(fig)

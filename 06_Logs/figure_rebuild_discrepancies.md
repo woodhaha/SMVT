@@ -272,10 +272,34 @@ What this does **not** change: the barbiturate scaffold enrichment (11 of 12 sti
 below −7.0 with correct charges on the two tested), the carboxyl-recognition argument,
 or any MD/MM-GBSA conclusion.
 
-Decision needed from the author, not from me: re-derive the AF2 table from the
-correct-charge run and renumber the hit ranks, or keep the archived numbers and state
-explicitly in Methods which round used which charge model. Silently swapping one set
-for the other would move several sentences.
+## Author decisions taken (2026-11-25) and what is now applied
+
+**AF2 charge-affected numbers: fix the demonstrably wrong rows, disclose the rest.**
+Applied to the tex:
+- Table 8 furosemide `$-$8.36` → `$-$7.14` with a footnote giving the reason, the
+  1.2 kcal/mol inflation, and the honest caveat that **its 100 ns trajectory was built
+  from the zero-charge pose and was not re-simulated**.
+- Methods gained a paragraph stating that ligand charge preparation is not uniform
+  across rounds, naming the `obabel --gen3d` without `--partialcharge` defect, giving
+  the measured direction and size per compound (furosemide −8.36→−7.14, hydromorphone
+  →−8.94, neutral barbiturates < 0.4), and stating that poses were not regenerated.
+- The abstract's "MM-GBSA reveal a charge-driven carboxyl-recognition gradient" sentence
+  is replaced by the sourced Na⁺ site-separation finding.
+
+**Membrane MM-GBSA: panel withdrawn, not caveated.** Applied:
+- Results: the four affinity values, their SDs and the decomposition terms are gone. The
+  paragraph now says plainly that no membrane MM-GBSA ranking is reported, why (remote
+  host, per-frame output and trajectories not deposited, only four transcribed
+  summaries survive), and what the archived files *do* support — geometry and stability.
+- Methods: the membrane MM-GBSA protocol is described and then explicitly marked as not
+  reported, so the work does not hide that the calculation was attempted.
+- BISCF3's "6.3 Å" is now "mean 6.3 Å (per-frame minimum 5.2 Å)".
+- Fig. 6 rebuilt without the gradient panel (delegated to the pharmacology lane);
+  old Fig. S19 and S16 come out of the supplement, taking it 16 → 15.
+
+Still carrying the withdrawn numbers, to be fixed in the caption/SI pass once the rebuilt
+Fig. 6 panel map is final: tex line 355 (Fig. 6 float caption), line 567 (Fig. 6 legend),
+line 609 (old Fig. S19 legend). These are known and deliberately not patched twice.
 
 ## Style-pipeline traps found while rebuilding (now enforced by save_pub)
 
