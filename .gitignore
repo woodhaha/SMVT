@@ -112,3 +112,8 @@ _archive/
 03_Analysis/Fig*.svg
 03_Analysis/Fig*.tiff
 npj_submission/audit_verify_cache.json
+
+# scratch renders from figure debugging, never deliverables
+03_Analysis/_*.png
+03_Analysis/outputs/_*.png
+03_Analysis/_redock_*
