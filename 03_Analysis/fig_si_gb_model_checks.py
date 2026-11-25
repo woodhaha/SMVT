@@ -62,9 +62,18 @@ ax1.grid(axis="y", alpha=0.2)
 add_panel_label(ax1, "a", x=-0.10)
 
 ax2.scatter(a, b, s=42, c=PALETTE["navy"], edgecolors="k", linewidths=0.4, zorder=5)
-for c, xi, yi in zip(valid, a, b):
-    ax2.annotate(SHORT[c], (xi, yi), fontsize=5.5, ha="left", va="bottom",
-                 xytext=(3, 3), textcoords="offset points")
+# These nine points sit on the identity line, so the offset direction matters more than
+# its size. Along the diagonal ((3,3), (7.5,3.5)) the label always lands on the NEXT
+# point: at 300 dpi that printed "BIO" as "B" and "IO". A white halo behind the label was
+# tried and rejected - it whitened the markers themselves, which misrepresents the data.
+# Perpendicular to y=x is empty canvas, so down-and-right clears every neighbour. One side
+# only, though, stacks the labels into the point BELOW the neighbour along the line (that is
+# how "ESK" lost its first two glyphs to HYD's marker), so alternate the perpendicular side.
+for i, (c, xi, yi) in enumerate(zip(valid, a, b)):
+    right = (i % 2 == 0)
+    ax2.annotate(SHORT[c], (xi, yi), fontsize=5.5,
+                 ha="left" if right else "right", va="top" if right else "bottom",
+                 xytext=(5.5, -5.5) if right else (-5.5, 5.5), textcoords="offset points")
 lim = [min(a.min(), b.min()) - 3, max(a.max(), b.max()) + 3]
 ax2.plot(lim, lim, ls="--", color="gray", lw=0.8, alpha=0.7)
 ax2.set_xlim(lim)

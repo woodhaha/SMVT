@@ -660,3 +660,26 @@ Follow-up once the lanes land: add plain `ax.text` to `overlay_collisions`' over
 this class is gated rather than eyeballed. Deferred deliberately - editing the shared style
 module while three lanes are calling `save_pub` is the collision that blocked the SI lane
 earlier in this project.
+
+## Why "marker over label" is NOT being turned into a gate
+
+FigS11's "ESK" printed as "K" because a neighbouring marker sat on the label's first two
+glyphs. `audit_text_overlaps.py` reported 0 pairs for that figure, correctly - it measures
+text against text only. The obvious next step is to widen `overlay_collisions` to plain
+`ax.text` and switch its denominator to the smaller of the two areas, which is what would
+catch a small marker inside a wide label.
+
+That is deliberately NOT done. The smaller-area denominator is the same rule that made the
+first two overlap heuristics fail earlier in this project: applied to markers, every direct
+label sitting on a point cloud - Fig. 1's and Fig. 2's UMAP, where labelling points *on* the
+cloud is the intent - becomes a violation. "Text annotating data" and "data intruding on
+text" are not separable geometrically, so the gate would either cry wolf on correct figures
+or need a semantic exception list that is really just the answer hard-coded.
+
+Decision: the fix lives in the figure script as obstacle-aware placement (the pattern that
+worked for FigS13: run after scales/ticks are final, move one label at a time by minimal
+translation, demand a gutter, clamp inside the axes, and include markers in the obstacle
+set), and acceptance is a 300 dpi pixel look, which is the only test that actually saw the
+defect. Four hand-tuned offsets on FigS11 each moved the collision rather than removing it
+- along-diagonal hits the next point, one perpendicular side stacks onto the point below,
+and a white halo whitened the markers, which misrepresents the data.

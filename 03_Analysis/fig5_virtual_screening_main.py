@@ -155,7 +155,10 @@ def panel_b(ax, df):
                marker="o", edgecolors="none", label="hit", zorder=2)
     # annotate three chemically distinct hits (spread in PCA space) to avoid the
     # label pile-up that top-N-by-affinity produces for the clustered barbiturates
-    show = {"NAFTAZONE": (8, -13, "left"), "ESKETAMINE": (6, 9, "left"),
+    # Esketamine's point sits 0.97 PC2 below Naftazone's, so a label pushed up-right
+    # from it landed in the one pushed down-right from Naftazone (audit_text_overlaps
+    # 23%); sent down-left instead, away from both.
+    show = {"NAFTAZONE": (8, -13, "left"), "ESKETAMINE": (-8, -10, "right"),
             "PHENOBARBITAL": (-6, 6, "right")}
     for i, nm in enumerate(names):
         if nm in show:

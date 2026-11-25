@@ -225,6 +225,8 @@ for ax, c in zip(axes.flat, KEY):
     # range says where each panel's structure actually sits on that scale
     lo, hi = float(blocked.min()), float(blocked.max())
     note = f"blocks {lo:+.2f}…{hi:+.2f}" + (", no anti-correlated blocks" if lo > 0 else "")
-    ax.set_title(f"{c.title()} — {note}", fontsize=6.5)
+    # one line ran ~185 pt against a ~190 pt panel slot, so a title always touched
+    # its row neighbour and the pair read as a single string; reflowed over two lines
+    ax.set_title(f"{c.title()}\n{note}", fontsize=6.5)
 fig.colorbar(im, ax=axes, shrink=0.8, label="Pearson correlation", pad=0.02)
 ship(fig, "FigS9_SMVT_dccm", 1)  # single plate: no panel letter
