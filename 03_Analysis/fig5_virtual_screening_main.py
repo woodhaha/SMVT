@@ -76,11 +76,13 @@ def plabel(ax, letter, x=-0.02, y=1.10):
 def load():
     df = pd.read_csv(os.path.join(ROOT, "03_Analysis", "outputs",
                                   "screening_master_results.csv"))
-    df = df[df["best_affinity"].notna() & (df["best_affinity"] < 50)].copy()
+    # Failed docks are not weak binders: Vina's 0.000 no-solution sentinel (4) and
+    # positive best_affinity (13, up to +15.54) are excluded. 440 -> 423 valid.
+    df = df[df["best_affinity"].notna() & (df["best_affinity"] < 0)].copy()
     return df.sort_values("best_affinity").reset_index(drop=True)
 
 
-def panel_a(ax, df, biotin):
+def panel_a(ax, df, biotin, n_excluded):
     for lv in ["NonHit", "L5_Weak", "L4_BiotinLike", "L3_Absolute", "L2_Moderate",
                "L1_Strong"]:
         s = df[df["hit_level"] == lv]
@@ -102,6 +104,9 @@ def panel_a(ax, df, biotin):
     ax.legend(fontsize=5.6, loc="upper left", ncol=2, frameon=False,
               handletextpad=0.3, columnspacing=0.8, markerscale=0.9,
               bbox_to_anchor=(-0.02, 1.0))
+    ax.text(0.99, 0.02, f"{len(df)} valid docks · {n_excluded} failed excluded",
+            transform=ax.transAxes, ha="right", va="bottom", fontsize=5.8,
+            color="#555555")
     style_axis(ax)
     plabel(ax, "a", x=-0.10, y=1.06)
 

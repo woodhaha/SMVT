@@ -25,7 +25,15 @@ OUT_NPJ = r"D:\Researching\SMVT\npj_submission\figures"
 
 df = pd.read_csv(Path(OUT_FIGS).parents[1] / "03_Analysis/outputs/screening_master_results.csv")
 df["best_affinity"] = pd.to_numeric(df["best_affinity"], errors="coerce")
-df = df[df.best_affinity.notna() & (df.best_affinity < 50)]
+nn = df.best_affinity.dropna()
+n_zero = int((nn == 0).sum())
+n_pos = int((nn > 0).sum())
+max_dropped = float(nn[nn >= 0].max()) if len(nn[nn >= 0]) else float("nan")
+# failed dockings (Vina no-solution sentinel 0.000, positive/repulsive scores) are
+# not affinities: they pinned the axis at +15.5 and squeezed the informative band.
+df = df[df.best_affinity.notna() & (df.best_affinity < 0)]
+print(f"FigS2: dropped {n_zero + n_pos} non-negative rows ({n_zero} no-solution "
+      f"0.000 sentinels, {n_pos} positive, max {max_dropped:+.2f}); kept {len(df)}")
 fam = df.groupby("family").filter(lambda x: len(x) >= 3)
 order = fam.groupby("family")["best_affinity"].median().sort_values().index
 biotin_ref = df.loc[df.name.str.lower() == "biotin", "best_affinity"].max()  # -6.762 (R1-R3)

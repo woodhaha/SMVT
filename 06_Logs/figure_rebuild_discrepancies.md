@@ -466,3 +466,29 @@ FigS10's overflow also shows a hole in my own gate: it flags text outside the ca
 a 0.5 pt tolerance, and this one overflows by 0.28 pt. Left as is deliberately - tightening
 the tolerance would start failing figures for sub-pixel reasons; the fix belongs in the
 text, not the gate.
+
+## Visual pass complete (FigS1-S15) and a new machine check that beat it on some classes
+
+The visual pass returned 13 FIX verdicts across the supplement (S1-S10 in pass 1,
+S11-S15 in pass 2; FigS14 clean). Adjudicating them by measurement rather than
+forwarding them produced three outcomes worth recording:
+
+**Confirmed:** FigS13's central label cluster is real (3 colliding pairs, worst 72%).
+**Not reproducible as stated:** FigS15's "colour is the only encoding" - the page carries
+3 distinct stroke dash patterns, but that measurement cannot attribute a pattern to a
+series, so the complaint stays open and must be settled by eye.
+**Missed by the human, found by the machine:** text-over-text collisions in
+FigS6 (18 pairs, worst 37%, residue labels), FigS4 (13 pairs), **Fig4 - a main figure**
+(4 pairs, worst 57%, the legend entries "Text mining" and "Co-expression" printing on
+each other), Fig5 (1), Fig6 (1), FigS3 (1 at 83%), FigS12 (1).
+
+So the two channels are complementary, not redundant: the human sees axis-range waste,
+markers clipped by a spine, and legends over bars; the machine sees label-on-label
+overlap at a rate no one would count by eye. `03_Analysis/audit_text_overlaps.py` is now
+the standing check for the second class, and the acceptance criterion for every figure
+under repair is 0 colliding pairs.
+
+Also flagged, not yet acted: 11/23 masters expose <= 1 stroke dash pattern. For single-
+series or marker-encoded figures that is fine, so the tool reports it as a question
+rather than a failure - deliberately, since a gate that flags legitimate design gets
+ignored within a week.

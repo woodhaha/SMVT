@@ -67,7 +67,10 @@ for ax, c in zip(axes, ["BIOTIN", "ESKETAMINE"]):
     ax.set_title(f"{c.title()} — top 12 pocket residues", fontsize=7)
     ax.axhline(0, color="k", lw=0.5)
     ax.grid(axis="y", alpha=0.2)
-    ax.legend(fontsize=5.5, loc="lower left", ncol=2)
+    # headroom above zero is genuine dead space; the old lower-left legend sat on
+    # the GLU91/GLN277 bars in both panels
+    ax.set_ylim(min(min(elec) for elec in ([r[k] for r in res] for k, _, _, _ in STYLE)) * 1.10, 140)
+    ax.legend(fontsize=5.5, loc="upper right", ncol=3, frameon=False)
     add_panel_label(ax, "ab"[["BIOTIN", "ESKETAMINE"].index(c)], x=-0.10)
 ship(fig, "FigS4_SMVT_per_residue_decomp", 2)
 
