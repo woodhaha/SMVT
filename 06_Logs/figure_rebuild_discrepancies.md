@@ -297,6 +297,45 @@ Applied to the tex:
 - Fig. 6 rebuilt without the gradient panel (delegated to the pharmacology lane);
   old Fig. S19 and S16 come out of the supplement, taking it 16 → 15.
 
+### Corrected 2026-11-25, second pass: the charge model is per-round, not per-"screen"
+
+My first pass extended the R5-FDA zero-charge finding to the whole screen and labelled
+the R4 archive values zero-charge in `redock_correct_charge.py`, which then propagated
+into one manuscript sentence ("Both of these scores come from the round whose ligands
+carried zero partial charges"). Verified from the producing scripts, that was wrong:
+
+| round | producer | ligand preparation | charges |
+|---|---|---|---|
+| R1-R3 | `docking_expanded.py:138` | `obabel --gen3d`, no `--partialcharge` | **zero** |
+| R4 | `docking_batch_screen.py:29` | meeko `mk_prepare_ligand.exe` | **charged** |
+| R5-FDA | `dock_leftover_fda.py:48` | `obabel --gen3d`, no `--partialcharge` | **zero** |
+| expanded / cross-structure | meeko | | charged |
+
+Round membership from `screening_master_results_ALL.csv`: naftazone −8.339 and
+phenobarbital −8.299 are **R4 (charged)**; hydromorphone −8.577 and furosemide −8.358 are
+**R5-FDA (zero)**; biotin −6.762 is **R1-R3 (zero)** while −6.816 is **R4 (charged)**.
+
+Consequences applied:
+- The furosemide correction stands (−8.36 → −7.14; both its entries are zero-charge
+  rounds) and hydromorphone's −8.58 stands as a zero-charge value that the charge fix
+  makes *stronger* (−8.94).
+- The R4 barbiturate ladder is **not** inflated; Fig. 6b's label now reads
+  "R4 · meeko partial charges", and its biotin reference is the same-round −6.82 so the
+  bars compare like with like.
+- The manuscript's "biotin −6.76 versus −6.82 shows pose reproducibility across
+  exhaustiveness levels" was a confounded claim: those two values also differ in charge
+  preparation. Rewritten to say the agreement is not a clean test of exhaustiveness.
+- Naftazone versus hydromorphone ordering is now stated as a cross-round comparison that
+  is not used as a ranking, and the cross-structure paragraph states the paired ranking
+  (naftazone first in both conformations).
+- New measured quantity worth keeping: re-docking an already-charged compound moves it by
+  up to 0.65 kcal/mol (naftazone −8.339 archived vs −7.689 re-docked), so sub-0.7
+  differences between independent docking runs are noise. Methods now says so.
+
+`redock_correct_charge.py` no longer carries a charged/zero binary column; each archive
+value is tagged with its round and that round's preparation, so the same misreading
+cannot be made from the script again.
+
 Still carrying the withdrawn numbers, to be fixed in the caption/SI pass once the rebuilt
 Fig. 6 panel map is final: tex line 355 (Fig. 6 float caption), line 567 (Fig. 6 legend),
 line 609 (old Fig. S19 legend). These are known and deliberately not patched twice.

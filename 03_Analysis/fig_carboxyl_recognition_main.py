@@ -8,12 +8,14 @@ cloud-pod summary only, commit 8deffb0). Every panel now recomputes from files o
       (blue), and the carboxylate barbiturates LACK. A geometry statement.
   (b) docking Delta-G ladder for the barbiturate series, recomputed from
       outputs/sar_barbiturate_deep_dive.csv (12 barbiturates; heptabarbital is a
-      non-hit, shown hatched). All 12 are round R4 / chembl_ml_screen / AF2 / Na+-free.
-      LABELLED with the charge-preparation caveat: the R4 ligand charge model is
-      unverified (the lead's redock_correct_charge.py treats the R4 naftazone /
-      phenobarbital values as zero-charge archive numbers, which inflate scores), so
-      "AF2 / Na+-free" alone is not an honest label — the variable that moves the
-      number is the ligand charge model, not the ion.
+      non-hit, shown hatched). All 12 are round R4 / chembl_ml_screen / AF2 / Na+-free,
+      prepared with meeko partial charges (docking_batch_screen.py:29) — verified, so
+      the bars are NOT inflated by the zero-charge defect that affects R1-R3 / R5-FDA.
+      Labelled "R4 chembl_ml_screen · AF2 · Na+-free · meeko partial charges". The
+      biotin reference is the R4 (charged) biotin -6.82, like-for-like with the bars;
+      the R1-R3 pilot -6.76 is zero-charge and on a different scale. Cross-figure note:
+      naftazone / hydromorphone / furosemide scores quoted elsewhere come from the
+      zero-charge rounds and are not directly comparable to this charged ladder.
   (c) Na+-substrate RDF g(r) + functional-Na+ protein running coordination n(r),
       from {BIOTIN,5HTP,PHENOBARBITAL}/analysis/rdf_*.csv. The quantitative heart:
       coupling-site Na+ never reaches coordination distance of any substrate
@@ -120,8 +122,10 @@ def panel_b(ax):
     sar = sar.sort_values("best_affinity").reset_index(drop=True)
     master = pd.read_csv(os.path.join(ROOT, "03_Analysis", "outputs",
                                       "screening_master_results.csv"))
-    biotin = float(master.loc[master["name"] == "Biotin", "best_affinity"].iloc[0])
-    # all 12 barbiturates are R4 / chembl_ml_screen (verified); charge prep unverified
+    # R4 biotin (meeko-charged, like-for-like with the R4 barbiturate bars). The
+    # R1-R3 "Biotin" pilot (-6.76) is zero-charge and sits on a different scale.
+    biotin = float(master.loc[master["name"] == "BIOTIN", "best_affinity"].iloc[0])
+    # all 12 barbiturates are R4 / chembl_ml_screen / meeko partial charges (verified)
     y = np.arange(len(sar))
     vals = sar["best_affinity"].values
     hit = vals < -7.0
@@ -132,7 +136,7 @@ def panel_b(ax):
             b.set_hatch("///")
     ax.axvline(-7.0, color="#666666", ls="--", lw=0.8, zorder=2)
     ax.axvline(biotin, color=PALETTE["blue"], ls=":", lw=1.1, zorder=2)
-    ax.text(biotin - 0.05, -0.95, f"biotin {biotin:.2f}", color=PALETTE["blue"],
+    ax.text(biotin - 0.05, -0.95, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
             fontsize=5.8, va="bottom", ha="right")
     ax.text(-7.0, len(sar) - 0.30, "−7.0 threshold", color="#666666", fontsize=5.6,
             va="bottom", ha="center")
@@ -143,11 +147,10 @@ def panel_b(ax):
     ax.invert_yaxis()
     ax.set_xlabel("docking ΔG (kcal/mol)", fontsize=7)
     ax.set_xlim(-9.0, 0.4)
-    ax.set_title("R4 chembl_ml_screen · AF2 · Na⁺-free\n"
-                 "ligand charge prep unverified (may inflate scores)",
+    ax.set_title("R4 chembl_ml_screen · AF2 · Na⁺-free · meeko partial charges",
                  fontsize=6.0, fontweight="normal", color="#333333", pad=6)
     style_axis(ax)
-    plabel(ax, "b", x=-0.26, y=1.16)
+    plabel(ax, "b", x=-0.26, y=1.10)
 
 
 def panel_c(fig, spec):
@@ -221,9 +224,10 @@ def panel_d(fig, spec):
     axt.set_ylabel("bilayer thickness (Å)", fontsize=6.5)
     axt.set_xlabel("time (ns)", fontsize=7)
     axt.text(2, 44.3, "stable ~40 Å", fontsize=5.6, color="#555555", va="top")
-    # legend in the thickness panel's empty upper band (RMSD panel is data-dense)
-    axt.legend(fontsize=5.6, loc="upper right", frameon=False, handlelength=1.4,
-               bbox_to_anchor=(1.0, 1.02))
+    # legend in the thickness panel's empty upper band (RMSD panel is data-dense);
+    # handles come from the labelled RMSD curves
+    axt.legend(*axr.get_legend_handles_labels(), fontsize=5.6, loc="upper right",
+               frameon=False, handlelength=1.4, bbox_to_anchor=(1.0, 1.02))
     style_axis(axt)
     plabel(axr, "d", x=-0.26, y=1.06)
 

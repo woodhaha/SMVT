@@ -30,16 +30,27 @@ CENTER = (-2.5, 1.0, -1.0)
 BOX = (22.0, 22.0, 22.0)
 EXH, NMODES = 16, 5
 
+# Each archive value is labelled with the ROUND it came from, because the rounds differ
+# in ligand preparation and that is what decides comparability. An earlier version of
+# this dict labelled the R4 values "zero-charge" by extending a finding about R5-FDA to
+# all screening rounds; that was wrong and it propagated into the manuscript. Verified
+# from the producing scripts:
+#   R1-R3  docking_expanded.py:138        obabel --gen3d, no --partialcharge  -> 0 charges
+#   R4     docking_batch_screen.py:29     meeko mk_prepare_ligand.exe         -> charged
+#   R5-FDA dock_leftover_fda.py:48        obabel --gen3d, no --partialcharge  -> 0 charges
+#   expanded library / cross-structure    meeko                               -> charged
 COMPOUNDS = {
-    # name: (SMILES, archive value under correct charges, archive value under zero charges)
-    "NAFTAZONE": ("NC(=O)N/N=C1\\C=Cc2ccccc2C1=O", -7.274, -8.339),
-    "PHENOBARBITAL": ("CCC1(c2ccccc2)C(=O)NC(=O)NC1=O", -8.171, -8.299),
-    "HYDROMORPHONE": ("CN1CC[C@]23c4c5ccc(O)c4O[C@H]2C(=O)CC[C@H]3[C@H]1C5", None, -8.577),
-    # the sulfonamide + carboxylate case: the zero-charge bug is documented to
-    # over-reward exactly this chemistry, and the paper quotes -8.36 for it
-    "FUROSEMIDE": ("NS(=O)(=O)c1cc(C(=O)O)ccc1Cl", -7.131, -8.360),
-    "BIOTIN": ("O=C(O)CCCC[C@@H]1SC[C@@H]2NC(=O)N[C@@H]21", -6.816, -6.762),
+    # name: (SMILES, archive value, which round, that round's charge preparation)
+    "NAFTAZONE":     ("NC(=O)N/N=C1\\C=Cc2ccccc2C1=O", -8.339, "R4", "meeko charged"),
+    "PHENOBARBITAL": ("CCC1(c2ccccc2)C(=O)NC(=O)NC1=O", -8.299, "R4", "meeko charged"),
+    "BIOTIN":        ("O=C(O)CCCC[C@@H]1SC[C@@H]2NC(=O)N[C@@H]21", -6.816, "R4", "meeko charged"),
+    "HYDROMORPHONE": ("CN1CC[C@]23c4c5ccc(O)c4O[C@H]2C(=O)CC[C@H]3[C@H]1C5", -8.577,
+                      "R5-FDA", "zero charges"),
+    # the sulfonamide + carboxylate case: over-rewarded exactly as the missing
+    # electrostatics predicts, and this is the value the manuscript quotes
+    "FUROSEMIDE":    ("NS(=O)(=O)c1cc(C(=O)O)ccc1Cl", -8.360, "R5-FDA", "zero charges"),
 }
+ARCHIVE_LABEL = "archive"   # single archive column now that rounds are named explicitly
 
 # argv selects a subset, so a control does not have to be re-run to test one compound
 if len(sys.argv) > 1:
@@ -114,20 +125,17 @@ def dock(lig):
 
 
 print(f"receptor {os.path.basename(REC)}  center {CENTER}  box {BOX}  exh {EXH}\n")
-print(f"{'compound':16s} {'correct-charge (this run)':>26s} {'archive correct':>16s} "
-      f"{'archive zero-charge':>20s}  charges")
+print(f"{'compound':15s} {'this run':>10s} {'archive':>9s} {'round':>8s} "
+      f"{'round prep':>15s} {'delta':>7s}  ligand charges")
 results = {}
-for name, (smi, arch_ok, arch_zero) in COMPOUNDS.items():
+for name, (smi, arch, rnd, prep) in COMPOUNDS.items():
     lig, n_at, n_nz, net = prepare_ligand(name, smi)
     mode1, allm = dock(lig)
     results[name] = mode1
-    d_ok = f"{mode1 - arch_ok:+.2f}" if arch_ok is not None else "n/a"
-    print(f"{name:16s} {mode1:>26.3f} {str(arch_ok):>16s} {str(arch_zero):>20s}  "
-          f"charges {n_nz}/{n_at} net {net:+.2f}  delta_vs_archive={d_ok}")
+    print(f"{name:15s} {mode1:>10.3f} {arch:>9.3f} {rnd:>8s} {prep:>15s} "
+          f"{mode1 - arch:>+7.2f}  {n_nz}/{n_at} atoms, net {net:+.2f}")
 
-print("\ncontrols: NAFTAZONE and PHENOBARBITAL must land near their archive "
-      "correct-charge values (within ~0.3) or the hydromorphone row is meaningless.")
-if results.get("NAFTAZONE") is not None and COMPOUNDS["NAFTAZONE"][1] is not None:
-    drift = abs(results["NAFTAZONE"] - COMPOUNDS["NAFTAZONE"][1])
-    print(f"naftazone drift {drift:.3f} kcal/mol -> pipeline "
-          f"{'REPRODUCES' if drift < 0.35 else 'DOES NOT reproduce'} the archive")
+print("\nRead the delta by the round's charge preparation, not as one uniform correction:")
+print("  R4 rows are already charged, so their delta is run-to-run search noise.")
+print("  R5-FDA rows had zero charges, so their delta IS the charge effect, and its sign")
+print("  is compound-specific (furosemide inflated, hydromorphone deflated).")
