@@ -134,6 +134,97 @@ Checked after the decision was taken, and it changes the options:
 So the membrane *stability* and *Na⁺ site-separation* story is solid and reproducible
 from CSVs on disk; the membrane *affinity ranking* is not.
 
+## From figC-pharmacology (Fig5 screening, Fig6 carboxyl recognition, Fig7 chemotypes)
+
+Applied to the tex:
+- **Na⁺–substrate minimum distance.** The tex said 6.4 Å. C traced that to
+  `manual_analysis/`, which is a **different trajectory** (biotin only, 138,663 atoms,
+  ligand 32 atoms) from the `analysis/` set the Methods describes and Fig. 6d plots
+  (139,087 atoms, ligand 31). Per-complex minima under the described protocol: biotin
+  7.93, 5-HTP 7.26, phenobarbital **5.90** Å. Tex now quotes all three, and the RDF
+  first resolved peak at 6.43 Å instead of "zero below ~6 Å".
+- **Coordination shell.** Tex said "octahedrally coordinated by ~6 protein O/N at
+  2.3 Å". Data: first-shell peak 2.27–2.33 Å, running count 5.44 / 5.60 / 5.64 reached
+  by **3.2 Å**; n(r) at 2.3 Å is only ~1.8–1.9. The old sentence conflated peak position
+  with shell completion. Fixed in the Results paragraph and in the old FigS18 caption.
+- **Phenobarbital −8.30 / −8.17 / −7.90 are three legitimate contexts** (AF2 screen,
+  expanded library, cryo-EM re-dock), each labelled in its panel. Not an error; do not
+  reconcile them to one number.
+
+Still open:
+- **Table 6 InChIKey typo**: tricyclic amine is printed `UWARBRWXIXCVNO-UHFFFAOYSA-N`;
+  both `docking_final/results.csv` and `data/combined_candidates.csv` carry
+  `UWARBRXWIXCVNO-UHFFFAOYSA-N` (an I is transposed). That is also the entry whose
+  SMILES was empty in `hits20_for_fig.json`; C recovered it from
+  `combined_candidates.csv` via the corrected key, so Fig. 7 draws a real structure.
+  [pending tex fix]
+- **Fig. 6c / Fig. S16 MM-GBSA provenance** — see the blocker section above. C added git
+  corroboration: the constants entered the repo in commit `8deffb0`, whose message
+  states them as a summary; no `FINAL_RESULTS_MMPBSA.dat` or per-frame output was ever
+  committed, and the membrane trajectories were never deposited. Recovery therefore
+  depends on the pod still holding `/root/md/build/<LIG>/FINAL_RESULTS_MMPBSA.dat`.
+  **This memory's own [smvt-membrane-md-reinforcement] note records all four ligands as
+  run (94 frames, GB-OBC2, saltcon 0.15), so an `ls` on the pod is the first action.**
+- C's verdict on Fig. 7: it earns the main slot because it adds scaffold geometry and
+  carboxyl presence/placement (6/20 bear COOH, highlighted and counted) that Table 7
+  cannot carry; the ΔG values do duplicate the table.
+
+## From figD-supplement (SI S1–S16)
+
+- **S1 defect, live**: the annotation `Cox HR, 95% CI (log)` at 8 pt ends at x 147.3 mm
+  on a 147.1 mm canvas — last glyph clipped. Sent back with the exact fix. (The old
+  FigS18 it supersedes has three panel titles at y = −0.5 mm, i.e. above its canvas;
+  S15 is clean on that check.)
+- **S10**: AF2 biotin Vina is **−6.385** per the logs, not the −6.82 the old figure
+  hard-coded. The old script's cryo-EM values for BIO/FUR/GAB/RIB (−6.37/−6.91/−5.73/
+  −6.47) match **no surviving 26va pose** (artefacts: −5.927/−4.323/−5.955/−1.546).
+  And on the logs **naftazone is #1 in AF2**, against the manuscript's "hydromorphone
+  ranked first in the AF2 screen (−8.58) and naftazone second (−8.34)" — this is a
+  genuine conflict about a headline sentence, not a rounding difference: the −8.58/−8.34
+  pair comes from the 440-compound screen while −6.385 comes from the cross-structure
+  re-dock run, so both may be right in their own context. **Resolve before touching
+  line 390 or the Fig. 5 caption.** [open]
+- **S11**: ρ = 0.976 reproduces, but **R² = 0.975** (tex 0.990) and RMS model deviation
+  **2.8 kcal/mol** (tex 2.1 — the old script quoted `np.std`, not an RMS). Also the
+  per-compound `mmgbsa_results.json` were later overwritten by a different water-box run
+  (biotin +47.71), so re-running the old script would silently change the figure; D now
+  reads the paired record `docking_comparison.json`. [pending tex fix]
+- **S12**: the −6.762 biotin pose behind the legend's "0.37 Å COM displacement" no
+  longer exists on disk; only the R4 re-dock (−6.816) survives, giving **0.42 Å**. Min
+  inter-ligand distance 0.15 Å and RMSD 0.49 ± 0.11 Å over 11.2 ns reproduce. [pending]
+- **S13**: 2.08 vs 2.34, MWU P = 0.038, ρ = −0.16 P = 0.40 all reproduce — but the plot
+  joins survival × expression at **30** cancer types while the legend says 33. [pending]
+- **S1**: HRs and CIs match Table 2 exactly; BH q values from
+  `pancan_survival_corrected.csv` run slightly below Table 2's q column (KIRC 1.3e-4 vs
+  1.5e-4, LGG 1.1e-3 vs 1.2e-3) — a different test count at the table stage. [open, low]
+- Both figures recorded as scriptless in FIGURE_PLAN turned out recoverable: old S9 has a
+  producer (`MM-GBSA Analysis/_viz_binding_mode.py`, writes a different stem), and old
+  S15 panel a was rebuilt from surviving `5-Hydroxytryptophan_docked.pdbqt` /
+  `Biotin_docked.pdbqt` coordinates. Nothing was traced off an image.
+
+## From figB-constraint
+
+- **PDZ motif sequence is wrong in the tex.** The human UniProt Q9Y289 sequence stored in
+  `esm_pathogenicity_mc3.py` ends `...SSSTCILQETSL`, so the Class I motif is **QETSL**
+  (Ser at −2, Leu at −1), not `SERTL`. I verified the sequence myself. Fixed in both
+  places (Results §PDZD11 and the Discussion). Fig. 4c ships QETSL with the source line.
+  [applied]
+- Fig. 4 ships **three** panels, one beyond the plan: (a) network, (b) seven-channel
+  evidence matrix, (c) PDZ-motif callout. The old combined-score bar ladder was dropped
+  as a third rendering of Table 4 + panel (b). Legend must enumerate (a)(b)(c). [applied]
+
+## Audit tooling defect found and fixed (mine, not the agents')
+
+`audit_print_layout.py` derived `\textwidth` from the widest vector extent in the compiled
+PDF. Two things corrupt that: overfull table rows inflate prose extents, and matplotlib
+emits hatch/patch paths that run past their clip, which fitz reports unclipped — so one
+figure with hatched boxes read 177.8 mm and the proxy jumped to 158 mm, misflagging every
+correctly authored 147.1 mm figure as 1.07x off-column. The column is now a documented
+constant (147.1 mm, corroborated by the widest non-overflowing figure page), overflowing
+pages are reported as per-page notes that cannot redefine it, and the audit gained the
+check that actually matters: **text spans outside their own canvas** (3 masters flagged:
+live S1, plus the superseded FigS18 and old Fig2_mechanism).
+
 ## Style-pipeline traps found while rebuilding (now enforced by save_pub)
 
 - Mathtext sub/superscripts render at ~0.7x the requested size, so a 6 pt label
