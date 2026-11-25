@@ -353,3 +353,38 @@ line 609 (old Fig. S19 legend). These are known and deliberately not patched twi
 - `savefig` re-enables constrained layout from rcParams even under `layout="none"`;
   manual-axes figures must set `figure.constrained_layout.use = False` after
   `apply_style()`.
+
+## Fig. 7 plate: artwork printed over its own captions (found by the visual pass, 2026-11-25)
+
+Every machine gate passed it - canvas 147.1 mm, printed 6.0 pt, panels, off-canvas text,
+minus glyphs all clean. Confirmed by rendering the PDF at 600 dpi and inspecting a cell:
+
+1. In nearly every tile the RDKit structure extends down into the caption block; a bond
+   from the adamantane cage crosses the compound-name line, and in the top-right tile a
+   blue highlighted O atom marker sits directly on "-8.51 kcal/mol".
+2. Compound names are truncated with an ellipsis ("5,7-dimethyladamantan...",
+   "adamantane-1,3,..."). Identification is the only thing this plate adds over Table 7,
+   so truncation removes its reason to exist.
+3. A dead band sits above each structure while the caption collides below - the vertical
+   allocation inside the cell is wrong, not the grid spacing.
+
+Sent back to the pharmacology lane with a proof requirement: re-rasterise at 600 dpi and
+show that no drawn bond or atom marker intersects a caption text box, and that no name
+contains an ellipsis.
+
+### Attempt to automate this class, and why it stayed a triage tool
+
+`03_Analysis/audit_text_collision.py` now exists. Two geometric heuristics were tried and
+both failed in instructive ways:
+
+| attempt | result |
+|---|---|
+| fraction of a text box covered by filled vector paths | flagged 19/23 masters at 100% - labels inside their own bar, heatmap cell or axis background are filled ink over text and are normal design |
+| vector segments crossing the interior of the text box | missed Fig 7 completely (its 20 structures are 20 embedded raster images; the page has exactly one vector path) and reported 6,144 "collisions" on FigS4, a free-energy landscape whose contours legitimately sit under its title |
+| embedded image covering >= 20% of a text box | finds Fig 7 (94 spans, real defect) but also Fig 4 (25 spans) and Fig 2 (9 spans) |
+
+By eye, Fig 4 and Fig 2 are benign: Fig 4's "image" is the evidence-matrix heatmap and the
+numbers are in-cell annotations; Fig 2's is the UMAP with direct labels on it. The
+distinction - text annotating an image versus an image intruding on text - is semantic,
+not geometric, so the script reports candidates and exits 0, and the human pass decides.
+That is a better outcome than a gate that either cries wolf or passes a broken figure.
