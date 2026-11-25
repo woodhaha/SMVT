@@ -121,3 +121,4 @@ npj_submission/audit_verify_cache.json
 03_Analysis/_qa_raster.py
 03_Analysis/outputs/_qa/
 03_Analysis/_*.py
+/_*.png
