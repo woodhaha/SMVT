@@ -683,3 +683,25 @@ set), and acceptance is a 300 dpi pixel look, which is the only test that actual
 defect. Four hand-tuned offsets on FigS11 each moved the collision rather than removing it
 - along-diagonal hits the next point, one perpendicular side stacks onto the point below,
 and a white halo whitened the markers, which misrepresents the data.
+
+## FigS11 closed, and two process faults worth keeping
+
+FigS11's scatter labels now ship from a search that runs after the scales, limits and note
+box are final, with labels at zorder 6 over markers at zorder 5. Verified independently:
+`label_clashes=0` on three consecutive runs, all eight labels present in the shipped PDF
+text, and the text+position fingerprint identical across runs (the byte-level md5 differs
+only because matplotlib stamps a CreationDate). rho=0.976, R2=0.975, RMS 2.77 unchanged.
+
+Fault 1 - **I created the lane collision I keep warning about.** I hand-edited
+`fig_si_gb_model_checks.py` four times, then dispatched fix-s11 to the same file while
+fix-labels was still alive and had also been given that file mid-flight. fix-s11 correctly
+stopped and reported the concurrent writes instead of pushing through. Rule: never dispatch
+a file that has uncommitted edits from your own hand in flight, and do not add scope to a
+lane that is already running on a file another lane owns. Serialise by file, not by task.
+
+Fault 2 - **my eye was wrong on a claim I had just made about the value of my eye.** At 600
+dpi I read "seven labels, FUR missing" and treated it as a defect in the lane's work. The
+PDF's own text contains all eight, and `valid` keeps all eight compounds - my crop simply
+cut FUR off. Counting beats looking, including when the looking is the thing I argued for
+two messages earlier. The 300/600 dpi look is still the right acceptance test for
+marker-over-glyph, because no audit measures it; it is not a substitute for a count.
