@@ -705,3 +705,23 @@ PDF's own text contains all eight, and `valid` keeps all eight compounds - my cr
 cut FUR off. Counting beats looking, including when the looking is the thing I argued for
 two messages earlier. The 300/600 dpi look is still the right acceptance test for
 marker-over-glyph, because no audit measures it; it is not a substitute for a count.
+
+### Who actually shipped FigS11 - correcting the record above
+
+Three writers hit `fig_si_gb_model_checks.py` in this window, not two: my four hand-tuned
+offsets, then fix-labels' search block (on disk 10:05-10:11), then fix-s11's version
+(written 10:16:58, run 10:22:24) which replaced it. **The shipped implementation is
+fix-s11's.** I first told the main session it was fix-labels', and separately told fix-s11
+there was no rival - both wrong, and both wrong in the same direction, which is the point:
+my hand on the file is what made the authorship unreadable to everyone including me.
+
+State verified after the fact, so the artefact is trustworthy regardless of who wrote it:
+disk == HEAD with nothing uncommitted; HEAD carries the search (GUTTER / free-or-out /
+label_clashes) and none of the old fixed-offset lines, so `git checkout` cannot resurrect
+the "ESK" printed as "K" defect; no merge residue (no SLOTS, no ann.remove); shipped PDF
+carries all 8 labels.
+
+fix-s11's one addition beyond the FigS13 pattern is worth keeping in mind for any future
+placement search: of the four escapes from an overlapping box, the ones the frame blocks
+must be **dropped, not clamped** - clamping let FUR, three units under the top edge, park
+half inside its own marker. A clamp is only safe when it cannot land back on an obstacle.
