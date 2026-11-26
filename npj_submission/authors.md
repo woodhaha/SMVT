@@ -3,12 +3,16 @@
 **Manuscript**: Structure-Based Discovery of Carboxyl-Bearing Ligands for the Multivitamin Transporter SLC5A6, a Tumor-Intrinsic Pan-Cancer Metabolic Vulnerability
 
 Source for e-mails/ORCIDs below: `D:\Researching\ImmunoTargets\npj\submission_checklist_npj.md`
-(same co-author group, already used in a live Springer Nature submission). Do **not** copy an
-unverified value into the submission form — the ⚠️ row needs the author to confirm.
+(same co-author group, already used in a live Springer Nature submission).
+
+Row 1 (Jiancheng Sun) was the one value never on record — it was fabricated-adjacent and
+deliberately left blank rather than copied across papers. It is now supplied directly by the
+corresponding author on 2026-11-26, so it is entered as given. Every other row is inherited
+from the prior live submission.
 
 | # | Author | Affil. | Role | E-mail | ORCID |
 |---|--------|:------:|------|--------|-------|
-| 1 | Jiancheng Sun | 1 | co-first (equal) | ⚠️ **not on record — ask author** | ⚠️ not on record |
+| 1 | Jiancheng Sun | 1 ⚠️ see note | co-first (equal) | sunjcchina@163.com | 0009-0009-3899-6871 |
 | 2 | Weisheng Chen | 1 | co-first (equal) | chenweisheng6241@163.com | 0000-0002-5367-9446 |
 | 3 | Yiqi Cai | 1 | analysis | caiyiqi908123@sina.com | 0000-0002-4014-6544 |
 | 4 | Xiaopeng Zhuang | 1 | validation | xiaopengzhuang@163.com | 0009-0003-4289-0734 |
@@ -27,6 +31,11 @@ unverified value into the submission form — the ⚠️ row needs the author to
 - Corresponding author ORCID `0009-0005-1818-4789` is the one bound to the Springer account; the
   duplicate `0000-0002-4523-2943` (Wenzhou Medical University record) is still pending merge —
   use only the 0009 ORCID in the submission form.
+- Jiancheng Sun's row carries affiliation 1 as the tex already does (`\author[1]{...Sun}`), but
+  that assignment has never been confirmed by him — it was inferred from the co-first role, and
+  the project's own record flags Sun's and Chen's units as unverified. The 2026-11-26 e-mail and
+  ORCID do not establish it. Confirm affiliation 1 vs 2 with him before the SNAPP author step;
+  until then the tex and this file agree, so nothing is inconsistent, only unconfirmed.
 - Springer/Nature policy: AI use must be disclosed in the manuscript (done: "Use of Generative AI
   in the preparation of the work"), and **never upload AI-generated text as a separate file or
   paste AI text into the submission-system cover-letter field** — the disclosure statement is
