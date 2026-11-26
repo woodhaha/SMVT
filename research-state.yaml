@@ -7,7 +7,9 @@ status: active
 # 8 compounds 100ns MD 全部完成 (2026-07-04)。现处 npj 投稿包定稿阶段（sn-jnl 模板，编译干净）。
 
 current_focus: |
-  图形重选与风格重建（2026-11-24/25 会话，未完）。恢复入口按序读：
+  图形重选与风格重建（2026-11-24/25/26 会话，**已收口**：verify_package 46/46、文字互压 0/23、
+  低于 5pt 0/23、图注↔画面 0、编译 55 页 0 error、SNAPP TIFF 8/8；git c3036ee，master 领先 36 未 push。
+  唯一未结＝Sun 单位归属 1 vs 2 待本人确认，邮箱+ORCID 已入档）。恢复入口按序读：
   (1) `npj_submission/FIGURE_PLAN.md`＝契约（新图集合、旧→新编号、导出规格、下游耦合清单）；
   (2) `06_Logs/figure_rebuild_discrepancies.md`＝未结的正文数字账本；
   (3) `.omc/handoffs/2026-11-25-figure-rebuild.md`＝状态与下一步。
@@ -29,7 +31,8 @@ current_focus: |
   SI 侧：16 张母图**已落盘并 MD5 同步到 npj_submission/figures**（01:41–01:42），但命名是
   `S<n>_*` 而非全包其余图的 `FigS<n>_*`——先定一次命名再改 tex；面板字母/印刷字号/两张原本无脚本的图
   （旧 S9 binding modes、旧 S15 5-HTP pose）尚未由我复核，要跑脚本后用 `rendered_panels()` 反读。
-  投稿包仍不可宣布 ready：SI float/图注未换（26→16）、`S1--S26` 声明未改、被取代旧母图待删
+  （此条已于 2026-11-26 关闭：SI float/图注已换为 FigS1--S15、声明已改、被取代旧母图已按全文件名删除，
+  FigS16 已撤回且其生成脚本退到 sys.exit 守卫后；投稿包除 Sun 单位归属外无未结阻塞）
   （`verify_package.py` 当前唯一 FAIL 就是这个过渡态孤儿检查）、cover letter 与 stage 待同步。
   唯一卡投稿动作的作者项仍是 Jiancheng Sun 邮箱＋ORCID（无记录，不可编造）。
   【2026-11-25 会话保存】
