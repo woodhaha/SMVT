@@ -1,5 +1,10 @@
 """Fig8 — Working model (closing schematic).
 
+DEPRECATED (2026-11-26): Fig8 is now authored as
+figures/Fig8_SMVT_working_model.drawio and exported via the draw.io CLI
+(paper-workflow skill), not by this script. Do not re-run this script — it
+regenerates the superseded matplotlib version. See the .drawio for the live source.
+
 Moved out of visualize_tcga_nature.py (old Fig2 panel b) per
 npj_submission/FIGURE_PLAN.md: a model belongs after the reader has seen the
 evidence. Schematic only — the old expression bar panel duplicated Fig1 and is

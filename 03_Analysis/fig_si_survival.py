@@ -86,11 +86,11 @@ for i, abbrev in enumerate(sig.cancer):
     # keep the second title line inside the ~25 mm panel width
     # .1e, not .0e: panel b and Table 2 both print KIRC's q as 1.4e-04, and a 1 s.f.
     # title rounded it to 1e-04, so the same figure disagreed with itself.
-    ax.set_title(f"{abbrev} (n={len(m)})\nHR {r.hr:.1f} · q {r.q:.1e}", fontsize=6.5)
+    ax.set_title(f"{abbrev} (n={len(m)})\nHR {r.hr:.1f} · q {r.q:.1e}", fontsize=7.0)
     ax.set_xlabel("Months")
     ax.set_ylabel("Overall survival" if i % 3 == 0 else None)
     ax.set_ylim(0, 1.05)
-    ax.legend(fontsize=6, loc="upper right")
+    ax.legend(fontsize=7.0, loc="upper right")
 add_panel_label(kax[0, 0], "a", x=-0.14)
 
 # ---- panel b: forest ----

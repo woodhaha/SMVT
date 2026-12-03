@@ -85,6 +85,7 @@ SMVT_MD/
 
 # Archive (old/stale files preserved but not tracked)
 _archive/
+04_Manuscript/_archive_old_figures/
 
 # Raw external compound libraries (downloadable; see data_sources)
 03_Analysis/data/anticancer_library/selleck_L3000.sdf

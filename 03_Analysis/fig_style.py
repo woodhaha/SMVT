@@ -290,7 +290,7 @@ def rendered_panels(pdf_path):
     body = max({s for _, s in spans}, key=lambda z: sum(1 for _, y in spans if y == z))
     found = set()
     for t, s in spans:
-        m = re.match(r"^([a-h])(?:\s|$)", t)
+        m = re.match(r"^([a-l])(?:\s|$)", t)
         if m and s >= body and len(t) <= 42:
             found.add(m.group(1))
     return sorted(found)

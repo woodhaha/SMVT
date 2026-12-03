@@ -52,13 +52,13 @@ ax1.bar(x + w / 2, b, w, color=PALETTE["orange"], hatch="///", edgecolor="white"
         lw=0.3, label="GB(OBC2)")
 ax1.axhline(0, color="k", lw=0.5)
 ax1.set_xticks(x)
-ax1.set_xticklabels([SHORT[c] for c in valid], fontsize=6)
+ax1.set_xticklabels([SHORT[c] for c in valid], fontsize=7)
 ax1.set_ylabel("ΔG (kcal/mol)")
 ax1.set_title("Per-compound ΔG by GB model", fontsize=7)
 # headroom band above the highest bar (+6.4, FUR/OBC2): the legend sits fully
 # over blank canvas, never over a bar (legends-over-data gate + explicit flag)
 ax1.set_ylim(a.min() * 1.08, max(a.max(), b.max()) + 22)
-ax1.legend(fontsize=6, loc="upper left", ncol=2)
+ax1.legend(fontsize=7, loc="upper left", ncol=2)
 ax1.grid(axis="y", alpha=0.2)
 add_panel_label(ax1, "a", x=-0.10)
 
@@ -66,7 +66,7 @@ ax2.scatter(a, b, s=42, c=PALETTE["navy"], edgecolors="k", linewidths=0.4, zorde
 # Each label starts on its own point; where it ends up is settled below, once the scales
 # are final. zorder 6 because the markers paint at 5 - a marker on top of a glyph is
 # precisely how "ESK" printed as "K".
-texts = [ax2.text(xi, yi, SHORT[c], fontsize=5.5, ha="center", va="center", zorder=6)
+texts = [ax2.text(xi, yi, SHORT[c], fontsize=7, ha="center", va="center", zorder=6)
          for c, xi, yi in zip(valid, a, b)]
 lim = [min(a.min(), b.min()) - 3, max(a.max(), b.max()) + 3]
 ax2.plot(lim, lim, ls="--", color="gray", lw=0.8, alpha=0.7)
@@ -79,7 +79,7 @@ ax2.grid(alpha=0.2)
 add_panel_label(ax2, "b", x=-0.10)
 note = ax2.text(0.03, 0.97, "GB robustness check only (no MM-PBSA).\n"
                             f"RMS deviation {np.sqrt((dev ** 2).mean()):.1f} kcal/mol",
-                transform=ax2.transAxes, fontsize=5.8, va="top", color="#444",
+                transform=ax2.transAxes, fontsize=7, va="top", color="#444",
                 bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#bbb", lw=0.4))
 
 # The eight labels are pushed apart AFTER the axis scales, ticks and note box are final, so
@@ -145,7 +145,7 @@ for _ in range(120):
 clashes = sum(tb.overlaps(o) for i, tb in enumerate(boxes)
               for o in obstacles + boxes[:i] + boxes[i + 1:])
 
-files = save_pub(fig, "FigS11_SMVT_mmgbsa_method_checks", outdir=OUT_FIGS, panels=2)
+files = save_pub(fig, "FigS10_SMVT_mmgbsa_method_checks", outdir=OUT_FIGS, panels=2)
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)

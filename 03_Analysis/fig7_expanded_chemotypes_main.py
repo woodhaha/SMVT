@@ -184,11 +184,11 @@ def main():
             ax.text(0.5, COOH_Y, "no carboxyl", ha="center", va="top", fontsize=6,
                     color="#999999", transform=ax.transAxes)
     print("names with ellipsis:", ellipsis or "none")
-    files = save_pub(fig, "Fig7_SMVT_expanded_chemotypes", outdir=OUTDIR, panels=1)
+    files = save_pub(fig, "Fig8_SMVT_expanded_chemotypes", outdir=OUTDIR, panels=1)
     plt.close(fig)
     os.makedirs(NPJDIR, exist_ok=True)
-    shutil.copy(os.path.join(OUTDIR, "Fig7_SMVT_expanded_chemotypes.pdf"),
-                os.path.join(NPJDIR, "Fig7_SMVT_expanded_chemotypes.pdf"))
+    shutil.copy(os.path.join(OUTDIR, "Fig8_SMVT_expanded_chemotypes.pdf"),
+                os.path.join(NPJDIR, "Fig8_SMVT_expanded_chemotypes.pdf"))
     print("wrote:", [os.path.basename(f) for f in files])
 
 

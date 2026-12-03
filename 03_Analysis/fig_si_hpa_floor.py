@@ -27,7 +27,7 @@ OUT_FIGS = r"D:\Researching\SMVT\04_Manuscript\figures"
 OUT_NPJ = r"D:\Researching\SMVT\npj_submission\figures"
 SLC5A6 = "ENSG00000138074"
 LEVELS = ["Not detected", "Low", "Medium", "High"]
-LV_COL = {"Not detected": "#F4F4F4", "Low": "#9ECAE1",
+LV_COL = {"Not detected": "#E9E9E9", "Low": "#9ECAE1",
           "Medium": PALETTE["blue"], "High": PALETTE["navy"]}
 
 ihc = pd.read_csv(HPA / "normal_ihc_data_axis.tsv", sep="\t")
@@ -51,35 +51,40 @@ axb.set_ylim(0, 1.30)
 axb.set_yticks([0.5])
 axb.set_yticklabels(["HPA level"])
 axb.set_xticks(range(len(best)))
-axb.set_xticklabels(best.Tissue.str.title(), rotation=90, fontsize=5.2, ha="center")
-axb.tick_params(axis="x", length=0, pad=1.5)
+axb.set_xticklabels(best.Tissue.str.title(), rotation=90, fontsize=6, ha="center")
+axb.tick_params(axis="x", length=0, pad=2.5)
 for spine in axb.spines.values():
     spine.set_visible(False)
 counts = {l: int((best.Level == l).sum()) for l in LEVELS}
-axb.set_title("SLC5A6 normal-tissue IHC, best level per tissue (n=%d; antibody HPA036958,\n"
-              "Reliability Approved)   %s"
-              % (len(best), ", ".join(f"{l} {c}" for l, c in counts.items())),
-              fontsize=6.8)
-axb.legend(handles=[Patch(facecolor=LV_COL[l], edgecolor="#7A7A7A", label=l) for l in LEVELS],
-           fontsize=5.8, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.03))
-add_panel_label(axb, "a", x=-0.06)
+axb.set_title("SLC5A6 normal-tissue IHC, best level per tissue (n=%d)\n"
+              "Antibody HPA036958 (Reliability: Approved)"
+              % len(best), fontsize=7)
+axb.legend(handles=[Patch(facecolor=LV_COL[l], edgecolor="#7A7A7A",
+                          label=f"{l} ({counts[l]})") for l in LEVELS],
+           fontsize=6.5, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.06))
+add_panel_label(axb, "a", x=-0.16)
 
 tab = ms.groupby("Gene name")["det"].agg(["sum", "size"]).sort_values("sum")
 y = np.arange(len(tab))
 for yi, (g, r) in enumerate(tab.iterrows()):
-    axc.barh(yi, r["sum"] / r["size"] * 100, height=0.7,
+    pct = r["sum"] / r["size"] * 100
+    axc.barh(yi, pct, height=0.7,
              color=PALETTE["red"] if g == "SLC5A6" else PALETTE["gray"],
              hatch="xx" if g == "SLC5A6" else "", edgecolor="k", linewidth=0.4)
-    axc.text(r["sum"] / r["size"] * 100 + 2, yi, f"{int(r['sum'])}/{int(r['size'])}",
-             va="center", fontsize=6, fontweight="bold" if g == "SLC5A6" else "normal")
+    if g == "SLC5A6":
+        axc.text(2.0, yi, "0/20", va="center", fontsize=7,
+                 color=PALETTE["red"], fontweight="bold")
+    else:
+        axc.text(pct - 1.5, yi, f"{int(r['sum'])}/{int(r['size'])}",
+                 va="center", ha="right", fontsize=7, color="black")
 axc.set_yticks(y)
-axc.set_yticklabels(tab.index, fontsize=6.5)
+axc.set_yticklabels(tab.index, fontsize=7)
 # the 0/20 bar has no ink, so the identity must survive greyscale via the label itself
 for yi, g in enumerate(tab.index):
     if g == "SLC5A6":
         axc.get_yticklabels()[yi].set_color(PALETTE["red"])
         axc.get_yticklabels()[yi].set_fontweight("bold")
-axc.set_xlim(0, 118)
+axc.set_xlim(0, 100)
 axc.set_xticks([0, 50, 100])
 axc.set_xlabel("% of 20 tissues with a quantified MS value")
 axc.set_title("MS detection floor: SLC5A6 never quantified while axis enzymes are (red = SLC5A6)",

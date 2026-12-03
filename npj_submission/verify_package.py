@@ -181,9 +181,9 @@ try:
     _miss = [q for q in _sigq if q not in _t1]
     check(f"Fig. S1 prints the csv's own q values ({len(_sigq)})", not _miss,
           f"missing {_miss} - re-run fig_si_survival.py")
-    _t13 = _fz.open(os.path.join(FIGDIR, "FigS13_SMVT_survival_vs_expression.pdf"))[0].get_text()
+    _t13 = _fz.open(os.path.join(FIGDIR, "FigS12_SMVT_survival_vs_expression.pdf"))[0].get_text()
     _nsig = int((sv.q >= 0.05).sum())
-    check(f"Fig. S13 population matches the csv (6 significant / {_nsig} not)",
+    check(f"Fig. S12 population matches the csv (6 significant / {_nsig} not)",
           f"(n={_nsig})" in _t13 and "(n=6)" in _t13 and "n=24" not in _t13,
           "re-run fig_si_survival_vs_expression.py")
 except ImportError:

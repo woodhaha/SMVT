@@ -30,14 +30,18 @@ Unicode super/subscripts (no mathtext). No tight_layout / bbox_inches='tight'.
 """
 import io
 import os
+import re
 import shutil
 import sys
+from xml.etree import ElementTree as ET
 
 import numpy as np
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Ellipse, Polygon
+from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 from PIL import Image
 from rdkit import Chem
 from rdkit.Chem.Draw import rdMolDraw2D
@@ -70,24 +74,39 @@ def hex2rgb(h):
     return tuple(int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 
-def mol_img(smi, highlights, size=(600, 460)):
+def mol_img(smi, highlights, w=600, h=450, template=None):
+    """Render one molecule to a PIL RGBA image (highlights as halo colours)."""
     mol = Chem.MolFromSmiles(smi)
-    d = rdMolDraw2D.MolDraw2DCairo(*size)
+    if template is not None:
+        Chem.rdDepictor.GenerateDepictionMatching2DStructure(mol, template)
+    else:
+        Chem.rdDepictor.Compute2DCoords(mol)
+    d = rdMolDraw2D.MolDraw2DCairo(w, h)
     opts = d.drawOptions()
     opts.addStereoAnnotation = False
-    opts.bondLineWidth = 2.2
-    opts.padding = 0.10
-    atoms, cols = [], {}
+    opts.bondLineWidth = 2
+    opts.fillHighlights = False
+    opts.multipleBondOffset = 0.22   # cleaner C=O double-bond gap (ChemDraw ~18-20%)
+    opts.padding = 0.08               # breathing room so halos / labels don't clip
+    atoms, acols = [], {}
+    bonds, bcols = [], {}
     for smarts, rgb in highlights:
         patt = Chem.MolFromSmarts(smarts)
         for m in mol.GetSubstructMatches(patt):
             for a in m:
-                if a not in cols:
+                if a not in acols:
                     atoms.append(a)
-                    cols[a] = rgb
-    d.DrawMolecule(mol, highlightAtoms=atoms, highlightAtomColors=cols, highlightBonds=[])
+                    acols[a] = rgb
+            for pb in patt.GetBonds():
+                a1, a2 = m[pb.GetBeginAtomIdx()], m[pb.GetEndAtomIdx()]
+                mb = mol.GetBondBetweenAtoms(a1, a2)
+                if mb is not None and mb.GetIdx() not in bcols:
+                    bonds.append(mb.GetIdx())
+                    bcols[mb.GetIdx()] = rgb
+    d.DrawMolecule(mol, highlightAtoms=atoms, highlightAtomColors=acols,
+                   highlightBonds=bonds, highlightBondColors=bcols)
     d.FinishDrawing()
-    return Image.open(io.BytesIO(d.GetDrawingText()))
+    return Image.open(io.BytesIO(d.GetDrawingText())).convert("RGBA")
 
 
 def panel_a(ax):
@@ -99,23 +118,27 @@ def panel_a(ax):
     blue, green = hex2rgb(PALETTE["blue"]), hex2rgb(PALETTE["green"])
     biotin = "C1C2C(C(S1)CCCCC(=O)O)NC(=O)N2"
     barb = "O=C1CC(=O)NC(=O)N1"
-    ax.imshow(mol_img(biotin, [(ureido, blue), (carboxyl, green)]),
-              extent=(0.0, 4.9, 4.9, 9.1), aspect="auto", zorder=2)
-    ax.imshow(mol_img(barb, [(ureido, blue)]),
-              extent=(5.1, 10.0, 5.1, 8.9), aspect="auto", zorder=2)
-    ax.text(2.45, 9.45, "Biotin", ha="center", fontsize=6.8, fontweight="bold")
-    ax.text(7.55, 9.45, "Barbituric acid", ha="center", fontsize=6.8, fontweight="bold")
-    ax.text(2.45, 4.35, "COO⁻ present", ha="center", fontsize=6.3,
+    # align both on the shared ureido motif so the N-C(=O)-N is visually superposed
+    urea = Chem.MolFromSmiles("NC(=O)N")
+    Chem.rdDepictor.Compute2DCoords(urea)
+    img1 = mol_img(biotin, [(ureido, blue), (carboxyl, green)], template=urea)
+    img2 = mol_img(barb, [(ureido, blue)], template=urea)
+    for img, x in [(img1, 2.5), (img2, 7.5)]:
+        oi = OffsetImage(img, zoom=0.10)
+        ax.add_artist(AnnotationBbox(oi, (x, 6.3), frameon=False, pad=0, zorder=6))
+    ax.text(2.5, 9.5, "Biotin", ha="center", fontsize=6.8, fontweight="bold")
+    ax.text(7.5, 9.5, "Barbituric acid", ha="center", fontsize=6.8, fontweight="bold")
+    ax.text(2.5, 3.9, "COO⁻ present", ha="center", fontsize=6.3,
             color=PALETTE["green"], fontweight="bold")
-    ax.text(7.55, 4.35, "no COO⁻", ha="center", fontsize=6.3,
+    ax.text(7.5, 3.9, "no COO⁻", ha="center", fontsize=6.3,
             color=PALETTE["red"], fontweight="bold")
-    ax.text(5.0, 3.15, "shared ureido motif (blue);", ha="center", fontsize=6.0,
+    ax.text(5.0, 2.9, "shared ureido motif (blue);", ha="center", fontsize=6.0,
             color="#333333")
     ax.text(5.0, 2.35, "barbiturates lack the carboxylate", ha="center",
             fontsize=6.0, color="#333333")
     ax.text(5.0, 1.25, "docking rewards the ring, not the charge", ha="center",
             fontsize=5.8, style="italic", color="#555555")
-    plabel(ax, "a", x=-0.02, y=1.0)
+    plabel(ax, "a", x=-0.02, y=1.08)
 
 
 def panel_b(ax):
@@ -140,12 +163,12 @@ def panel_b(ax):
     ax.axvline(biotin, color=PALETTE["blue"], ls=":", lw=1.1, zorder=2)
     # both reference labels at the top, on opposite sides of their lines, so they
     # cannot collide with each other or with the bottom-row heptabarbital value
-    ax.text(biotin + 0.06, -0.95, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
+    ax.text(biotin + 0.20, -0.95, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
             fontsize=5.8, va="bottom", ha="left")
     ax.text(-7.06, -0.95, "−7.0 threshold", color="#666666", fontsize=5.6,
             va="bottom", ha="right")
     for i, v in enumerate(vals):
-        ax.text(v - 0.07, i, f"{v:.2f}", va="center", ha="right", fontsize=5.8)
+        ax.text(v + 0.07, i, f"{v:.2f}", va="center", ha="left", fontsize=5.8)
     ax.set_yticks(y)
     ax.set_yticklabels([n.capitalize() for n in sar["name"]], fontsize=6)
     ax.invert_yaxis()
@@ -155,7 +178,7 @@ def panel_b(ax):
     ax.set_title("R4 chembl_ml_screen · AF2 · Na⁺-free · meeko partial charges",
                  fontsize=6.0, fontweight="normal", color="#333333", pad=6)
     style_axis(ax)
-    plabel(ax, "b", x=-0.26, y=1.10)
+    plabel(ax, "b", x=-0.15, y=1.08)
 
 
 def panel_c(fig, spec):
@@ -190,7 +213,7 @@ def panel_c(fig, spec):
     axn.axvline(3.2, color="#999999", ls="--", lw=0.7)
     axn.set_xlim(0, 6)
     axn.set_ylim(0, 7)
-    axn.text(2.35, 6.7, "2.3 Å shell", fontsize=5.6, color="#555555", va="top")
+    axn.text(2.35, 6.9, "2.3 Å shell", fontsize=5.6, color="#555555", va="top")
     axn.text(3.30, 4.6, f"n={min(n32.values()):.2f}–{max(n32.values()):.2f}\nat 3.2 Å",
              fontsize=5.6, color="#555555", va="top")
     axn.set_ylabel("n(r) protein O/N", fontsize=6.5)
@@ -199,7 +222,7 @@ def panel_c(fig, spec):
     # closest-approach annotation (sourced from na_ligand_dist.csv), g(r) panel
     axg.text(11.8, 5.15, f"min Na⁺–substrate {min(mins.values()):.1f}–{max(mins.values()):.1f} Å",
              ha="right", va="top", fontsize=5.6, color="#333333")
-    plabel(axg, "c", x=-0.26, y=1.06)
+    plabel(axg, "c", x=-0.20, y=1.08)
 
 
 def panel_d(fig, spec):
@@ -231,7 +254,7 @@ def panel_d(fig, spec):
     axt.set_xlabel("time (ns)", fontsize=7)
     axt.text(2, 44.3, "stable ~40 Å", fontsize=5.6, color="#555555", va="top")
     style_axis(axt)
-    plabel(axr, "d", x=-0.26, y=1.06)
+    plabel(axr, "d", x=-0.20, y=1.08)
 
 
 def main():

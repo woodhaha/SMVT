@@ -16,6 +16,7 @@ sys.path.insert(0, r"D:\Researching\SMVT\03_Analysis")
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 from fig_style import apply_style, PALETTE, COLUMN, MM, save_pub, add_panel_label
 
 apply_style()
@@ -40,20 +41,29 @@ def load(name, f):
 fig, axes = plt.subplots(2, 2, figsize=(COLUMN, 112 * MM))
 xmax = max(load(n, PANELS[0][0])[-1, 0] for n in ORDER) * 1.30
 for pi, (ax, (f, ylab, letter, kind)) in enumerate(zip(axes.flat, PANELS)):
+    ymin = ymax = None
     for n in ORDER:
         d = load(n, f)
         y = d[:, 1:].min(axis=1) if kind == "min" else d[:, 1]
+        ymin = y.min() if ymin is None else min(ymin, y.min())
+        ymax = y.max() if ymax is None else max(ymax, y.max())
         color, ls, label = STY[n]
         ax.plot(d[:, 0], y, color=color, ls=ls, lw=1.0)
-        if pi == 0:  # direct labels in panel a; dash style carries them through
-            ax.annotate(label, (d[-1, 0], y[-1]), xytext=(2, -1), textcoords="offset points",
-                        fontsize=5.8, color=color)
     ax.set_xlabel("Time (ns)")
     ax.set_ylabel(ylab)
-    ax.set_ylim(0, None)
+    if letter == "c":  # bilayer thickness ~40 Å; 0-anchoring squashes the curves into a band
+        pad = (ymax - ymin) * 0.10
+        ax.set_ylim(ymin - pad, ymax + pad)
+    else:
+        ax.set_ylim(0, None)
     ax.grid(alpha=0.2)
     ax.set_xlim(left=0, right=xmax)
     add_panel_label(ax, letter, x=-0.11)
+
+# one legend shared by all four panels (same three series throughout)
+handles = [Line2D([], [], color=STY[n][0], ls=STY[n][1], lw=1.2, label=STY[n][2]) for n in ORDER]
+fig.legend(handles=handles, loc="outside upper center", ncol=3,
+           frameon=False, fontsize=7, columnspacing=1.2)
 
 files = save_pub(fig, "FigS15_SMVT_membrane_MD_stability", outdir=OUT_FIGS, panels=4)
 for f in files:

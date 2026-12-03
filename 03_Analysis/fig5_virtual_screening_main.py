@@ -71,6 +71,19 @@ CLINICAL = {
     "DEXRAZOXANE": "cardioprotectant", "CENOBAMATE": "anticonvulsant",
     "METYRAPONE": "cortisol inhibitor",
 }
+
+# carboxyl recognition is the paper's core mechanistic axis (Fig. 6/7): distinguish
+# carboxyl-bearing ligands (transported substrates) from carboxyl-free scaffolds
+# (barbiturates etc.), so panels (a)/(b) carry that axis rather than only the
+# statistical L1-L5 hit levels.
+CARBOXYL = Chem.MolFromSmarts("[CX3](=O)[OX2H1,O-]")
+
+
+def _carboxyl(smiles):
+    if pd.isna(smiles):
+        return False
+    m = Chem.MolFromSmiles(str(smiles))
+    return m is not None and m.HasSubstructMatch(CARBOXYL)
 # greyscale redundancy: each hit level also gets a distinct hatch (colour is never
 # the only encoding), and each bar carries a direct L1/L2/L3 code.
 LHATCH = {"L1_Strong": "", "L2_Moderate": "///", "L3_Absolute": "...",
@@ -112,16 +125,20 @@ def panel_a(ax, df, biotin, n_excluded):
         ax.scatter(s["best_affinity"], s["z_score"], c=LCOL[lv], s=LSIZE[lv],
                    marker=LMARK[lv], alpha=0.75, edgecolors="none",
                    label=LLBL[lv], zorder=2 if lv != "NonHit" else 1)
+    # carboxyl-bearing ligands get an open black ring, on top of the hit-level colour
+    carb = df[df["carboxyl"]]
+    ax.scatter(carb["best_affinity"], carb["z_score"], s=24, facecolors="none",
+               edgecolors="black", linewidths=0.5, marker="o", zorder=4, label=None)
     ax.axhline(-1.5, color="#999999", ls="--", lw=0.7)
     ax.axhline(-2.0, color="#999999", ls="--", lw=0.7)
     ax.axvline(-7.0, color="#999999", ls="--", lw=0.7)
     ax.axvline(biotin, color=PALETTE["blue"], ls=":", lw=1.0)
     ax.set_xlim(-9.3, -5.2)
     ax.set_ylim(-2.6, 0.9)
-    ax.text(biotin - 0.06, -0.8, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
-            fontsize=5.6, va="center", ha="right", rotation=90)
-    ax.text(-7.06, -0.8, "−7.0 threshold", color="#777777", fontsize=5.4,
-            va="center", ha="right", rotation=90)
+    ax.text(-7.05, 0.8, "−7.0 threshold", color="#777777", fontsize=5.4,
+            va="bottom", ha="right")
+    ax.text(biotin + 0.05, 0.8, f"biotin (R4) {biotin:.2f}", color=PALETTE["blue"],
+            fontsize=5.6, va="bottom", ha="left")
     ax.set_xlabel("docking ΔG (kcal/mol)", fontsize=7)
     ax.set_ylabel("per-round Z-score", fontsize=7)
     ax.legend(fontsize=5.6, loc="upper left", ncol=2, frameon=False,
@@ -136,23 +153,23 @@ def panel_a(ax, df, biotin, n_excluded):
 
 def panel_b(ax, df):
     gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=1024)
-    fps, hit, names, affs = [], [], [], []
+    fps, carb, names, affs = [], [], [], []
     for _, row in df.iterrows():
         mol = Chem.MolFromSmiles(str(row["smiles"])) if pd.notna(row["smiles"]) else None
         if mol is None:
             continue
         fps.append(list(gen.GetFingerprint(mol)))
-        hit.append(row["hit_level"] != "NonHit")
+        carb.append(bool(row["carboxyl"]))
         names.append(row["name"])
         affs.append(row["best_affinity"])
     fps = np.array(fps)
-    hit = np.array(hit)
+    carb = np.array(carb)
     pca = PCA(n_components=2, random_state=42)
     coords = pca.fit_transform(fps)
-    ax.scatter(coords[~hit, 0], coords[~hit, 1], c=PALETTE["gray"], s=5, alpha=0.45,
-               marker=".", label="non-hit", zorder=1)
-    ax.scatter(coords[hit, 0], coords[hit, 1], c=PALETTE["blue"], s=16, alpha=0.8,
-               marker="o", edgecolors="none", label="hit", zorder=2)
+    ax.scatter(coords[~carb, 0], coords[~carb, 1], c=PALETTE["gray"], s=5, alpha=0.45,
+               marker=".", label="carboxyl-free", zorder=1)
+    ax.scatter(coords[carb, 0], coords[carb, 1], c=PALETTE["blue"], s=16, alpha=0.8,
+               marker="o", edgecolors="none", label="carboxyl-bearing", zorder=2)
     # annotate three chemically distinct hits (spread in PCA space) to avoid the
     # label pile-up that top-N-by-affinity produces for the clustered barbiturates
     # Esketamine's point sits 0.97 PC2 below Naftazone's, so a label pushed up-right
@@ -166,6 +183,7 @@ def panel_b(ax, df):
             ax.annotate(nm[:14].capitalize(), (coords[i, 0], coords[i, 1]),
                         fontsize=5.8, ha=ha, va="center", xytext=(dx, dy),
                         textcoords="offset points", color="#222222",
+                        bbox=dict(fc="white", ec="none", pad=0.3, alpha=0.85),
                         arrowprops=dict(arrowstyle="-", lw=0.5, color="#888888"))
     ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]:.0%})", fontsize=7)
     ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]:.0%})", fontsize=7)
@@ -188,24 +206,24 @@ def panel_c(ax, df, biotin):
             fontsize=5.8, va="bottom", ha="center")
     for i, (_, row) in enumerate(top.iterrows()):
         v = row["best_affinity"]
-        ax.text(v + 0.10, i, f"{v:.2f} {row['hit_level'][:2]}", va="center",
-                ha="left", fontsize=5.8, color="white")
+        ax.text(v - 0.10, i, f"{v:.2f} {row['hit_level'][:2]}", va="center",
+                ha="right", fontsize=5.8, color="#333333")
         tag = CLINICAL.get(row["name"], "")
         if tag:
-            ax.text(0.25, i, tag, va="center", ha="left", fontsize=5.8,
+            ax.text(0.12, i, tag, va="center", ha="left", fontsize=5.8,
                     color="#333333")
     ax.set_yticks(y)
     ax.set_yticklabels([n[:26] for n in top["name"]], fontsize=6)
     ax.set_xlabel("docking ΔG (kcal/mol)", fontsize=7)
-    ax.set_xlim(-9.0, 3.7)
-    ax.text(0.25, len(top) - 0.35, "clinical use", fontsize=5.8, color="#333333",
+    ax.set_xlim(-9.3, 2.5)
+    ax.text(0.12, len(top) - 0.35, "clinical use", fontsize=5.8, color="#333333",
             va="bottom", ha="left", style="italic")
     # decode the bar-colour split standalone (hit level; thresholds defined in a)
     ax.set_title("top-20 by ΔG · bar colour = hit level: navy L1 strong, blue L2 moderate, "
                  "green L3 absolute", fontsize=6.0, fontweight="normal",
                  color="#333333", pad=3)
     style_axis(ax)
-    plabel(ax, "c", x=-0.10, y=1.12)
+    plabel(ax, "c", x=-0.197, y=1.12)
 
 
 def main():
@@ -213,6 +231,7 @@ def main():
                                       "screening_master_results.csv"))
     biotin = float(master.loc[master["name"] == "BIOTIN", "best_affinity"].iloc[0])  # R4 charged
     df = load(biotin)
+    df["carboxyl"] = df["smiles"].apply(_carboxyl)
     n_total = int(((master["round"] == "R4") & master["best_affinity"].notna()).sum())
     n_excluded = n_total - len(df)
     print(f"R4 {n_total} rows -> {len(df)} valid docks ({n_excluded} failed excluded); "

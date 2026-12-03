@@ -87,7 +87,7 @@ SUP = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 def sci(p):
     m_, e = f"{p:.1e}".split("e")
-    return f"{m_}×10{str(int(e)).translate(SUP)}"
+    return f"${m_}\\times10^{{{int(e)}}}$"
 
 
 C_UP, C_DN, C_NS = PALETTE["red"], PALETTE["blue"], PALETTE["gray"]
@@ -125,17 +125,17 @@ for i, r in de.iterrows():
         axa.text((pt + pn) / 2, ytop + 0.1, "*", ha="center", va="bottom",
                  fontsize=7, fontweight="bold")
 axa.set_xticks([2.8 * i + 1.2 for i in range(n)])
-axa.set_xticklabels(de.cancer, rotation=90, fontsize=6)
-axa.set_ylabel("log₂(FPKM+1)", fontsize=7)
+axa.set_xticklabels(de.cancer, rotation=90, fontsize=7)
+axa.set_ylabel("log₂(FPKM+1)", fontsize=8)
 axa.set_ylim(0, ymax + 0.75)
 axa.set_xlim(-0.4, 2.8 * (n - 1) + 2.6)
 axa.legend(handles=[Patch(facecolor=C_UP, alpha=0.75, label="Tumour"),
                     Patch(facecolor="#DEEBF7", edgecolor=C_DN, hatch="///",
                           label="Adjacent normal")],
-           fontsize=6.5, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2,
+           fontsize=7, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2,
            handlelength=1.4)
 axa.text(1.0, 1.0, "* BH-FDR < 0.05 (Mann–Whitney U)", transform=axa.transAxes,
-         fontsize=6, va="bottom", ha="right", color="#444444")
+         fontsize=6.5, va="bottom", ha="right", color="#444444")
 add_panel_label(axa, "a", x=-0.045, y=1.06)
 
 # ---- b: log2FC forest with 95% CI ----
@@ -150,10 +150,10 @@ for i in range(n):
 axb.axvline(0, color="k", linewidth=0.7)
 axb.set_yticks(y)
 axb.set_yticklabels([f"{r.cancer} ({r.n_t}/{r.n_n})" for r in de.itertuples()],
-                    fontsize=6)
+                    fontsize=7)
 axb.set_ylim(-0.7, n - 0.3)
 axb.set_xlim(lo.min() - 0.12, hi.max() + 0.12)
-axb.set_xlabel("log₂FC (tumour − normal), 95% CI", fontsize=7)
+axb.set_xlabel("log₂FC (tumour − normal), 95% CI", fontsize=8)
 axb.tick_params(axis="y", length=0)
 axb.legend(handles=[
     plt.Line2D([], [], marker="o", ls="", mfc=C_UP, mec=C_UP, ms=4.5,
@@ -161,7 +161,7 @@ axb.legend(handles=[
     plt.Line2D([], [], marker="s", ls="", mfc=C_DN, mec=C_DN, ms=4.5,
                label="down, FDR<0.05"),
     plt.Line2D([], [], marker="D", ls="", mfc="white", mec=C_NS, ms=4.5,
-               label="n.s.")], fontsize=6, loc="lower right", handlelength=1.0)
+               label="n.s.")], fontsize=7, loc="lower right", handlelength=1.0)
 add_panel_label(axb, "b", x=-0.30, y=1.03)
 
 # ---- c: CPTAC protein ----
@@ -172,23 +172,23 @@ axc.axvline(0, color="k", linewidth=0.7)
 axc.scatter(slc.logFC[~sigc], yc[~sigc], s=24, facecolor="white",
             edgecolor=C_NS, linewidth=0.9, zorder=3, label="n.s.")
 axc.scatter(slc.logFC[sigc], yc[sigc], s=32, color=C_UP, edgecolor="k",
-            linewidth=0.5, zorder=4, label="FDR < 0.05")
+            linewidth=0.5, zorder=4, label="p_adj < 0.05")
 for i, r in slc.iterrows():
     axc.text(r.logFC + (0.06 if r.logFC >= 0 else -0.06), i, f"{r.logFC:+.2f}",
-             va="center", ha="left" if r.logFC >= 0 else "right", fontsize=6,
+             va="center", ha="left" if r.logFC >= 0 else "right", fontsize=7,
              color=C_UP if r.p < 0.05 else "#555555",
              fontweight="bold" if r.p < 0.05 else "normal")
 axc.set_yticks(yc)
-axc.set_yticklabels(slc.Cancer, fontsize=6)
+axc.set_yticklabels(slc.Cancer, fontsize=6.5)
 axc.set_ylim(-0.8, len(slc) - 0.2)
-axc.set_xlim(slc.logFC.min() - 0.42, slc.logFC.max() + 0.42)
-axc.set_xlabel("protein log₂(tumour / adjacent normal), CPTAC", fontsize=7)
+axc.set_xlim(slc.logFC.min() - 0.42, slc.logFC.max() + 0.66)
+axc.set_xlabel("protein log₂(tumour / normal), CPTAC", fontsize=8)
 axc.tick_params(axis="y", length=0)
-axc.legend(fontsize=6, loc="upper left", handlelength=1.0)
+axc.legend(fontsize=7, loc="upper left", handlelength=1.0)
 hits = slc[sigc].sort_values("logFC", ascending=False)
-hit_txt = "\n".join(f"{r.Cancer}: {r.logFC:+.2f}, FDR {sci(r.p)}"
+hit_txt = "\n".join(f"{r.Cancer}: {r.logFC:+.2f}, p_adj {sci(r.p)}"
                     for r in hits.itertuples())
-axc.text(0.98, 0.04, hit_txt, transform=axc.transAxes, fontsize=6,
+axc.text(0.98, 0.04, hit_txt, transform=axc.transAxes, fontsize=7.5,
          ha="right", va="bottom",
          bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", lw=0.4))
 add_panel_label(axc, "c", x=-0.24, y=1.03)
@@ -215,19 +215,19 @@ axd.text(M / 2, -1.1, "Tumour", ha="center", fontsize=7, fontweight="bold")
 axd.text(M + G + M / 2, -1.1, "Adjacent normal", ha="center", fontsize=7,
          fontweight="bold")
 axd.set_yticks(np.arange(n))
-axd.set_yticklabels(de.cancer, fontsize=6)
+axd.set_yticklabels(de.cancer, fontsize=7)
 axd.set_xticks([])
 axd.set_xlim(-0.5, W + 14)
 axd.tick_params(axis="y", length=0)
 for i in range(n):
-    axd.text(W + 1.0, i, f"n={tc[i]}/{nc[i]}", va="center", fontsize=6,
+    axd.text(W + 1.0, i, f"n={tc[i]}/{nc[i]}", va="center", fontsize=6.5,
              color="#555555")
 cb = fig.colorbar(im, ax=axd, fraction=0.022, pad=0.012)
-cb.set_label("log₂(FPKM+1)", fontsize=7)
-cb.ax.tick_params(labelsize=6)
+cb.set_label("log₂(FPKM+1)", fontsize=8)
+cb.ax.tick_params(labelsize=7)
 axd.set_xlabel("Top-60 samples per group, columns ordered by median. "
                "Data: TOIL TCGA RSEM FPKM; CPTAC: HPA v26 bulk TSV.",
-               fontsize=6, labelpad=3)
+               fontsize=6.5, labelpad=3)
 add_panel_label(axd, "d", x=-0.045, y=1.09)
 
 # ---------------- save ----------------

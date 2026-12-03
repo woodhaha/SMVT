@@ -46,14 +46,14 @@ for i, (ax, fn) in enumerate(zip(axes, TOPN)):
     ax.barh(y, -np.log10(d.pvalue), height=0.72, color=PALETTE["blue"],
             edgecolor="white", lw=0.3)
     for yi, (p, n) in zip(y, zip(d.pvalue, d.Count)):
-        ax.text(-np.log10(p) + 0.15, yi, f"n={int(n)}", fontsize=5.5, va="center", color="#555")
+        ax.text(-np.log10(p) + 0.15, yi, f"n={int(n)}", fontsize=7.0, va="center", color="#555")
     ax.set_yticks(y)
     # GO/KEGG/Reactome terms come back lower-case from pathlinkR; the panel-label
     # gate scans every span at body size starting a-h, so upper-case the first letter.
     # slice raised 46 -> 60: at 46 the two longest Reactome terms ended mid-word
     # ("...and cofac|tors", "...and relate|d molecules") in the rendered figure.
     ax.set_yticklabels(d.Description.str.slice(0, 60).map(lambda t: t[0].upper() + t[1:]),
-                       fontsize=5.5)
+                       fontsize=7.0)
     ax.invert_yaxis()
     ax.set_xlabel("−log₁₀(P)")  # unicode, not $_{10}$: mathtext scripts print at 0.7x and fail the 5 pt floor
     ax.set_title(TITLES[fn], fontsize=7)
@@ -65,7 +65,7 @@ axes[1].set_xlabel(None)
 # blocked range is 16 vs bars <=3.5 at the foot, so a two-line note sits in
 # dead space; on panel a it collided with the last "n=3" (audit pair at 83%).
 axes[2].text(0.99, 0.02, "Network seeded from SLC5A6:\nfunctional coherence, not independent confirmation.",
-             transform=axes[2].transAxes, ha="right", va="bottom", fontsize=6,
+             transform=axes[2].transAxes, ha="right", va="bottom", fontsize=6.5,
              style="italic", color="#444", linespacing=1.3,
              bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.85))
 

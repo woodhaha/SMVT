@@ -70,7 +70,8 @@ cancer_order = ['UCEC','ESCA','SKCM','LUSC','LUAD','BRCA','STAD','GBM','PAAD',
 # standard TCGA pan-cancer sample counts (patient-level)
 samples_std = {'BRCA':1092,'LUAD':585,'LUSC':504,'BLCA':412,'COAD':458,'LIHC':373,'STAD':443,
                'HNSC':528,'KIRC':537,'ESCA':185,'SARC':261,'LGG':530,'PAAD':185,'CESC':307,
-               'UCEC':548,'OV':419,'KIRP':291,'SKCM':470,'GBM':153,'PRAD':500,'LAML':173}
+               'UCEC':548,'OV':419,'KIRP':291,'SKCM':470,'GBM':153,'PRAD':500,'LAML':173,
+               'THCA':507,'READ':172,'UCS':57}
 mut_rates = {}
 for c in cancer_order:
     n = samples_std.get(c, 100)

@@ -140,16 +140,20 @@ c = list(rates.index)
 v = rates["rate"].values
 ax.bar(range(len(c)), v, color=PALETTE["blue"], width=0.68, edgecolor="white", linewidth=0.3)
 ax.axhline(2, color=PALETTE["gray"], ls="--", lw=0.8)
-ax.text(len(c) - 0.4, 2.12, "2% passenger threshold", ha="right", fontsize=6, color="#555555")
-for i in range(5):  # manuscript-cited top five, staggered so 6 pt values clear each other
-    ax.text(i, v[i] + (0.18 if i % 2 else 0.55), f"{v[i]:.1f}", ha="center", fontsize=6)
+ax.text(len(c) - 0.4, 2.12, "2% passenger threshold", ha="right", fontsize=7, color="#555555")
+# label only the two clearly-separated top bars (ESCA 5.95, LUSC 3.77): the
+# 3.6/3.4/3.3% cluster is too tight at adjacent positions to label without
+# overlap, and its exact values are in the manuscript text + Table tab:mutation.
+# Two decimals so the figure matches the manuscript's cited 5.95% / 3.77%.
+for i in range(2):
+    ax.text(i, v[i] + 0.45, f"{v[i]:.2f}", ha="center", fontsize=7)
 ax.set_xticks(range(len(c)))
-ax.set_xticklabels(c, rotation=90, fontsize=6.5)
+ax.set_xticklabels(c, rotation=90, fontsize=7)
 ax.set_ylabel("Mutated patients (%)")
 ax.set_ylim(0, max(v) + 1.1)
 ax.text(0.98, 0.97, f"{n_mut} mutations / {n_pat} patients\n"
         f"{100*n_pat/MC3_SAMPLES:.1f}% of {MC3_SAMPLES:,} MC3 samples",
-        transform=ax.transAxes, fontsize=6, ha="right", va="top")
+        transform=ax.transAxes, fontsize=6.5, ha="right", va="top")
 ax.grid(axis="y", alpha=0.15)
 ax.set_axisbelow(True)
 add_panel_label(ax, "a")
@@ -170,30 +174,32 @@ for cls, (col, mk) in STYLE.items():
 ax.axhspan(-0.62, -0.28, color="#DDDDDD", zorder=1)
 for s, e in [(81, 115), (120, 155), (165, 195), (200, 235), (245, 275), (280, 315), (325, 360)]:
     ax.add_patch(plt.Rectangle((s, -0.62), e - s, 0.34, color=PALETTE["gray"], alpha=0.55, zorder=2))
-ax.text(2, -0.45, "N", fontsize=6, va="center", color="#333333")
-ax.text(633, -0.45, "C", fontsize=6, va="center", ha="right", color="#333333")
-ax.text(220, -1.4, "TM1–7", fontsize=6, ha="center", color="#555555")
+ax.text(2, -0.45, "N", fontsize=7, va="center", color="#333333")
+ax.text(633, -0.45, "C", fontsize=7, va="center", ha="right", color="#333333")
+ax.text(220, -1.4, "TM1–7", fontsize=7, ha="center", color="#555555")
 # label recurrent positions (>=3 events). The 120/136/142 cluster needs three
 # heights; 142/553 labels shift sideways so leader lines clear neighbouring text.
 lab = ns.groupby("pos").size()
 lab = lab[lab >= 3].sort_index()
-height = {120: 3.4, 136: 2.0, 142: 3.4, 365: 0.6, 553: 2.0, 592: 3.4}
-x_shift = {136: 250, 142: 230, 553: 500}
+# 120/136/142 stack vertically near their own positions (short, non-crossing
+# leaders); 365 and 553 are vertical; 592 sits top-right clear of the legend.
+height = {120: 3.4, 136: 2.0, 142: 0.6, 365: 0.6, 553: 2.0, 592: 3.4}
+x_shift = {136: 140, 142: 160, 553: 520, 592: 580}
 for i, p in enumerate(lab.index):
     hg = ns[ns["pos"] == p]["HGVSp_Short"].mode().iloc[0].replace("p.", "")
     if p == 120:
         hg = "V120I/F"
     ax.annotate(f"{hg} ({lab[p]})", (p, counts.xs(p, level="pos").sum()),
                 xytext=(x_shift.get(p, p), ymax + height.get(p, 0.6 if i % 2 == 0 else 2.0)),
-                fontsize=6, ha="center", va="bottom",
+                fontsize=6.5, ha="center", va="bottom",
                 arrowprops=dict(arrowstyle="-", lw=0.4, color="#888888"))
 ax.set_xlim(0, 640)
 ax.set_ylim(-1.9, ymax + 6.2)
 ax.set_xlabel("SLC5A6 residue (635 aa)")
 ax.set_ylabel("Non-silent events")
-ax.legend(fontsize=6, loc="upper right", ncol=2, handletextpad=0.3, columnspacing=0.6)
+ax.legend(fontsize=7, loc="center right", ncol=2, handletextpad=0.3, columnspacing=0.6)
 ax.text(0.02, 0.98, f"V120I: {v120i} patients\nposition 120: {pos120}",
-        transform=ax.transAxes, fontsize=6, va="top", ha="left")
+        transform=ax.transAxes, fontsize=6.5, va="top", ha="left")
 add_panel_label(ax, "b")
 
 # (c) ESM-2 pathogenicity vs biotin-site distance
@@ -204,14 +210,14 @@ rest = som[som["composite_percentile"] > 25]
 ax.scatter(rest["struct_dist"], rest["composite_percentile"], s=13, facecolors="white",
            edgecolors=PALETTE["gray"], linewidths=0.6, label="Other quartiles", zorder=3)
 ax.scatter(top["struct_dist"], top["composite_percentile"], s=16, color=PALETTE["red"],
-           marker="o", label="Top pathogenic quartile", zorder=4, edgecolors="white", linewidths=0.3)
+           marker="o", label="Top quartile", zorder=4, edgecolors="white", linewidths=0.3)
 # stats live in headroom above the data (percentiles cap at 100) so no point
 # and no guide line is ever overprinted
-ax.text(9.7, 112, "10 Å", fontsize=6, color="#555555", ha="right")
+ax.text(9.7, 112, "10 Å", fontsize=7, color="#555555", ha="right")
 ax.text(0.98, 0.985, f"{len(som)}/86 missense mapped\n"
         f"top quartile: {n_far}/{len(top)} >10 Å\n"
         f"({100*n_far/len(top):.0f}%); ρ = {rho:.3f}, P = {pval:.3f}",
-        transform=ax.transAxes, fontsize=6, va="top", ha="right")
+        transform=ax.transAxes, fontsize=6.5, va="top", ha="right")
 # R123L control has no structure distance (not in the mapped set): pin the star to
 # the left margin at its percentile (marginal reference, not a point) and keep its
 # label inside an empty pocket of the plot so it crowds neither ticks nor spine.
@@ -219,7 +225,7 @@ ax.plot([-0.02, 0], [ctl["composite_percentile"]] * 2, transform=ax.get_yaxis_tr
         color=PALETTE["green"], lw=1.2, clip_on=False, zorder=5)
 ax.annotate("R123L control (24th pct)", (0, ctl["composite_percentile"]),
             xycoords=ax.get_yaxis_transform(), xytext=(1.2, 33), textcoords="data",
-            fontsize=6, va="bottom", ha="left", color=PALETTE["green"],
+            fontsize=7, va="bottom", ha="left", color=PALETTE["green"],
             arrowprops=dict(arrowstyle="-", lw=0.4, color=PALETTE["green"]))
 ax.set_xlim(0, max(som["struct_dist"]) + 2)
 ax.set_ylim(0, 140)
@@ -228,7 +234,7 @@ ax.set_xlabel("Distance from biotin site (Å, PDB 26va)")
 ax.set_ylabel("Composite pathogenicity percentile\n(lower = more deleterious)")
 # legend in the headroom above the data, one row: inside the pink band it read
 # as part of the data
-ax.legend(fontsize=6, loc="upper left", ncol=1, handletextpad=0.3, frameon=False)
+ax.legend(fontsize=7, loc="upper left", ncol=1, handletextpad=0.3, frameon=False)
 add_panel_label(ax, "c")
 
 # (d) DepMap Chronos distribution + lineage means, shared x
@@ -245,10 +251,10 @@ axh.plot([ESSENTIAL_CUT] * 2, [0, ytop], color=PALETTE["red"], ls="--", lw=0.9)
 axh.set_ylim(0, ytop * 1.32)
 axh.set_yticks([0, 100, 200])
 axh.text(0.02, 0.97, "−0.5 common-essential cut", transform=axh.transAxes,
-         fontsize=6, color=PALETTE["red"], ha="left", va="top")
+         fontsize=7, color=PALETTE["red"], ha="left", va="top")
 axh.text(0.97, 0.97, f"n = {len(ess):,} lines\nmean {ess['gene_effect'].mean():+.3f}, "
          f"median {ess['gene_effect'].median():+.3f}\n{n_ess} line ({100*n_ess/len(ess):.1f}%) ≤ −0.5",
-         transform=axh.transAxes, fontsize=6, ha="right", va="top")
+         transform=axh.transAxes, fontsize=6.5, ha="right", va="top")
 axh.set_ylabel("Cell lines")
 axh.set_xlim(lo, hi)
 axh.grid(axis="y", alpha=0.15)
@@ -261,12 +267,12 @@ axl.axvline(ESSENTIAL_CUT, color=PALETTE["red"], ls="--", lw=0.9)
 worst = by_lin.index[0]
 axl.annotate(f"most negative:\n{worst} {by_lin['mean'].iloc[0]:+.3f} (n={int(by_lin['n'].iloc[0])})",
              (by_lin["mean"].iloc[0], 0), xytext=(0.25, 1.5),
-             fontsize=6, va="center", ha="left",
+             fontsize=7, va="center", ha="left",
              arrowprops=dict(arrowstyle="-", lw=0.4, color="#888888"))
 axl.set_yticks([])
 axl.set_ylim(len(by_lin) - 0.5, -1.6)
 axl.set_xlabel("DepMap Chronos gene effect (CRISPR)")
-axl.set_ylabel(f"{len(by_lin)} lineage\nmeans", fontsize=6.5)
+axl.set_ylabel(f"{len(by_lin)} lineage\nmeans", fontsize=7)
 axl.grid(axis="x", alpha=0.15)
 axl.set_axisbelow(True)
 plt.setp(axh.get_xticklabels(), visible=False)

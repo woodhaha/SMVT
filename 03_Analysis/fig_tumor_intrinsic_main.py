@@ -60,7 +60,7 @@ N = n1 + n2
 sigma = np.sqrt(n1 * n2 / 12 * ((N + 1) - np.sum(cnt**3 - cnt) / (N * (N - 1))))
 z = (mw.statistic - n1 * n2 / 2) / sigma
 log10p = 2 * stats.norm.logsf(abs(z)) / np.log(10)   # exact p underflows to 0
-p_txt = "p < 10⁻³⁰⁰" if log10p < -300 else f"p = {10**log10p:.1e}"
+p_txt = r"$p < 10^{-300}$" if log10p < -300 else f"p = {10**log10p:.1e}"
 print(f"a: tumour epi {te_pct:.2f}% vs normal epi {ne_pct:.2f}%; MW z={z:.1f}, "
       f"log10(p)={log10p:.0f}")
 
@@ -97,12 +97,9 @@ print(f"d: PDAC epi {w.epithelial.mean():.2f}% vs stroma {w.stromal.mean():.2f}%
       f"two-sided p={p2s:.4f} (n.s.)")
 
 # ---------------- figure ----------------
-SUP = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
-
-
 def sci(p):
     m_, e = f"{p:.1e}".split("e")
-    return f"{m_}×10{str(int(e)).translate(SUP)}"
+    return f"${m_}\\times10^{{{int(e)}}}$"
 
 
 C_TE, C_NE = PALETTE["red"], PALETTE["orange"]
@@ -124,19 +121,19 @@ axa.barh(y, gg.pct, color=cols, edgecolor="k", linewidth=0.4, height=0.68,
 axa.invert_yaxis()
 axa.set_yticks(y)
 axa.set_yticklabels([f"{short[o]}\nn={int(gg.loc[o, 'n']):,}" for o in order],
-                    fontsize=6)
+                    fontsize=7)
 axa.tick_params(axis="y", length=0)
 for i, o in enumerate(order):
     # 2 dp: 28.2495% must not print as 28.2% while the text says 28.3%
     axa.text(gg.loc[o, "pct"] + 0.5, i, f"{gg.loc[o, 'pct']:.2f}%",
-             va="center", fontsize=6,
+             va="center", fontsize=7,
              fontweight="bold" if i < 2 else "normal")
 axa.set_xlim(0, gg.pct.max() * 1.28)
-axa.set_xlabel("% SLC5A6+ cells", fontsize=7)
+axa.set_xlabel("% SLC5A6+ cells", fontsize=8)
 axa.text(0.98, 0.05, f"tumour vs normal epi:\nMann–Whitney {p_txt}",
-         transform=axa.transAxes, fontsize=6, ha="right", va="bottom",
+         transform=axa.transAxes, fontsize=7.5, ha="right", va="bottom",
          bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", lw=0.4))
-axa.set_title("GSE178341 cell-type positivity", loc="left", fontsize=7)
+axa.set_title("GSE178341 cell-type positivity", loc="left", fontsize=8)
 add_panel_label(axa, "a", x=-0.30, y=1.06)
 
 # ---- b: whole-atlas UMAP (cached coordinates) ----
@@ -150,22 +147,22 @@ sc = axb.scatter(um.UMAP_1[order_b], um.UMAP_2[order_b], s=0.3,
                  vmin=0, vmax=0.6, rasterized=True)
 cent = um.groupby("group")[["UMAP_1", "UMAP_2"]].mean()
 for grp, row in cent.iterrows():
-    axb.annotate(short[grp], (row.UMAP_1, row.UMAP_2), fontsize=6,
+    axb.annotate(short[grp], (row.UMAP_1, row.UMAP_2), fontsize=7,
                  ha="center", va="center", color="black",
                  bbox=dict(boxstyle="round,pad=0.14", fc="white",
                            ec="#CCCCCC", lw=0.4), annotation_clip=False)
-axb.set_xlabel("UMAP_1", fontsize=7)
-axb.set_ylabel("UMAP_2", fontsize=7)
-axb.tick_params(labelsize=6)
+axb.set_xlabel("UMAP_1", fontsize=8)
+axb.set_ylabel("UMAP_2", fontsize=8)
+axb.tick_params(labelsize=7)
 axb.locator_params(nbins=4)
 axb.text(0.03, 0.03, f"370,115 cells; epithelial {epi_pct:.1f}% positive",
-         transform=axb.transAxes, fontsize=6, va="bottom",
+         transform=axb.transAxes, fontsize=7.5, va="bottom",
          bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="#CCCCCC", lw=0.4))
 cb = fig.colorbar(sc, ax=axb, fraction=0.046, pad=0.02)
-cb.set_label("SLC5A6 log₁(CPM)", fontsize=6)
+cb.set_label("SLC5A6 log(CPM+1)", fontsize=7)
 cb.set_ticks([0, 0.2, 0.4, 0.6])
-cb.ax.tick_params(labelsize=6)
-axb.set_title("SLC5A6 on the atlas embedding", loc="left", fontsize=7)
+cb.ax.tick_params(labelsize=7)
+axb.set_title("SLC5A6 on the atlas embedding", loc="left", fontsize=8)
 add_panel_label(axb, "b", x=-0.16, y=1.06)
 
 # ---- c: Visium HCC, tumour vs paired control ----
@@ -177,16 +174,16 @@ axc.bar(x, vals, color=[C_TE, C_TE, PALETTE["gray"], PALETTE["gray"]],
         edgecolor="k", linewidth=0.5, width=0.66,
         hatch=["", "", "///", "///"])
 for xi, v in zip(x, vals):
-    axc.text(xi, v + 1.0, f"{v:.1f}%", ha="center", fontsize=6)
+    axc.text(xi, v + 1.0, f"{v:.1f}%", ha="center", fontsize=7)
 axc.set_xticks(x)
-axc.set_xticklabels(labels, fontsize=6)
-axc.set_ylabel("% epithelial spots SLC5A6+", fontsize=7)
+axc.set_xticklabels(labels, fontsize=7)
+axc.set_ylabel("% epithelial spots SLC5A6+", fontsize=8)
 axc.set_ylim(0, max(vals) * 1.55)
 axc.text(0.03, 0.95, f"pooled {pool_t:.1f}% vs {pool_c:.1f}%\n"
          f"OR {or_pool:.1f}, Fisher p = {sci(p_pool)}",
-         transform=axc.transAxes, fontsize=6, va="top",
+         transform=axc.transAxes, fontsize=7.5, va="top",
          bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", lw=0.4))
-axc.set_title("Visium HCC: tumour vs paired control", loc="left", fontsize=7)
+axc.set_title("Visium HCC: tumour vs paired control", loc="left", fontsize=8)
 add_panel_label(axc, "c", x=-0.16, y=1.06)
 
 # ---- d: Visium PDAC — the non-replication, drawn as a negative ----
@@ -202,20 +199,20 @@ axd.scatter(w.stromal, yd, s=26, marker="s", facecolor="white",
 axd.invert_yaxis()
 axd.set_yticks(yd)
 axd.set_yticklabels([s.replace("GSM8443", "").replace("_PDAC-", " PDAC-")
-                     for s in w.index], fontsize=6)
+                     for s in w.index], fontsize=7)
 axd.tick_params(axis="y", length=0)
 axd.set_xlim(0, 12.5)
 # dead band below the five rows: the statistics box lives there, never over a
 # data row (it previously covered PDAC-p1, the non-replication's first row)
 axd.set_ylim(5.6, -0.5)
-axd.set_xlabel("% spots SLC5A6+", fontsize=7)
-axd.legend(fontsize=6, loc="upper right", handlelength=1.0)
+axd.set_xlabel("% spots SLC5A6+", fontsize=8)
+axd.legend(fontsize=7, loc="upper right", handlelength=1.0)
 axd.text(0.02, 0.015, f"epithelial {w.epithelial.mean():.1f}% vs stromal "
          f"{w.stromal.mean():.1f}%\ntwo-sided Mann–Whitney p = {p2s:.3f} (n.s.)\n"
          "no matched normal tissue",
-         transform=axd.transAxes, fontsize=6, va="bottom",
+         transform=axd.transAxes, fontsize=7.5, va="bottom",
          bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", lw=0.4))
-axd.set_title("Visium PDAC: does not replicate", loc="left", fontsize=7)
+axd.set_title("Visium PDAC: does not replicate", loc="left", fontsize=8)
 add_panel_label(axd, "d", x=-0.22, y=1.06)
 
 for ax in (axa, axb, axc, axd):

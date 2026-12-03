@@ -111,7 +111,7 @@ axl.set_title(f"5-HTP–SMVT, 2 fs production truncated by solver crash at {t.ma
 axl.grid(alpha=0.2)
 add_panel_label(axl, "b", x=-0.10)
 
-files = save_pub(fig, "FigS12_SMVT_5HTP_pose", outdir=OUT_FIGS, panels=2)
+files = save_pub(fig, "FigS13_SMVT_5HTP_pose", outdir=OUT_FIGS, panels=2)
 for f in files:
     if f.endswith(".pdf"):
         shutil.copy(f, Path(OUT_NPJ) / Path(f).name)
