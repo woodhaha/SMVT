@@ -44,7 +44,7 @@ panels = [
 ]
 
 fig, axes = plt.subplots(2, 2, figsize=(COLUMN, COLUMN * 1.15))
-fig.suptitle("SMVT (SLC5A6) subcellular localization — MCF-7 (Human Protein Atlas)",
+fig.suptitle("SMVT (SLC5A6) Subcellular Localization (MCF-7) — Human Protein Atlas (HPA036958)",
              fontsize=9.5, fontweight="bold")
 
 for ax, (title, im, letter) in zip(axes.ravel(), panels):
